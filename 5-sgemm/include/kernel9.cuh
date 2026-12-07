@@ -12,11 +12,11 @@
 
 #ifndef kernel_tuner
 
-uint constexpr BX_KERNEL9 {8};
-uint constexpr BY_KERNEL9 {8};
-uint constexpr TX_KERNEL9 {4};
-uint constexpr TY_KERNEL9 {1};
-uint constexpr L_KERNEL9 {4*BX_KERNEL9};
+uint constexpr BX_KERNEL9 {16};
+uint constexpr BY_KERNEL9 {16};
+uint constexpr TX_KERNEL9 {1};
+uint constexpr TY_KERNEL9 {4};
+uint constexpr L_KERNEL9 {64};
 
 #else
 

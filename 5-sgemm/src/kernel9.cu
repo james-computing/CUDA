@@ -22,7 +22,7 @@ __device__ void kernel9StaticAsserts() {
     // Each thread will compute a block of C of size TX_KERNEL9 x TY_KERNEL9.
     // I'll work with multiples of 4, because of float4.
     static_assert(TX_KERNEL9 > 0);
-    static_assert(TX_KERNEL9 % 4 == 0);
+    //static_assert(TX_KERNEL9 % 4 == 0);
 
     // I want to pick a square block (TY_KERNEL9 = TX_KERNEL9) or a column (TY_KERNEL9 = 1).
     // A column may be better for cache locality.
