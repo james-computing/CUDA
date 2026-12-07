@@ -154,7 +154,8 @@ int main() {
     std::cout << "m * n = " << m * n << std::endl;
 
     // 5  is too bad
-    std::vector<uint> kernelNumbers {1, 2, 3, 4, 6, 7, 8};
+    //std::vector<uint> kernelNumbers {1, 2, 3, 4, 6, 7, 8, 9};
+    std::vector<uint> kernelNumbers {9};
 
     run(m, n, k, kernelNumbers);
 

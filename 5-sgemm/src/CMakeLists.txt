@@ -15,6 +15,7 @@ target_sources(app
         kernel6.cu
         kernel7.cu
         kernel8.cu
+        kernel9.cu
         lexicographicIndex.cu
         print.cu
         sgemmCublas.cu
