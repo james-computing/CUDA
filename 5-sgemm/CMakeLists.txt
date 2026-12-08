@@ -13,6 +13,12 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 # If using cpp file instead of cu file
 #find_package(CUDAToolkit REQUIRED)
 
+add_library(core_lib)
+target_sources(core_lib
+    PRIVATE
+        src/factorial.cpp
+)
+
 add_executable(app)
 
 add_subdirectory(src)
@@ -25,7 +31,14 @@ target_include_directories(app
 
 target_link_libraries(app
     PRIVATE
+        core_lib
         #CUDA::cudart # if using cpp file instead of cu file
         curand
         cublas
 )
+
+option(BUILD_TESTING "Build unit tests" ON)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
