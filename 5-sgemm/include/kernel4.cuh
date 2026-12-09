@@ -18,3 +18,9 @@ __global__ void kernel4(
     float const beta,
     float * const C
 );
+
+dim3 gridDimKernel4(uint const m, uint const n);
+
+dim3 constexpr blockDimKernel4() {
+    return dim3(BLOCKSIZE_KERNEL4, BLOCKSIZE_KERNEL4, 1);
+}

@@ -38,3 +38,9 @@ __global__ void kernel9(
     float const beta,
     float * const C
 );
+
+dim3 gridDimKernel9(uint const m, uint const n);
+
+dim3 constexpr blockDimKernel9() {
+    return dim3(BX_KERNEL9, BY_KERNEL9, 1);
+}

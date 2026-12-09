@@ -1,5 +1,6 @@
 #include "../include/kernel2.cuh"
 #include "../include/lexicographicIndex.cuh"
+#include "../include/ceildiv.hpp"
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -9,13 +10,13 @@
 
 // In kernel1 each entry C_ij of C was computed by a different thread.
 // The problem with this approach is that it requires too much communication and each
-// thread receives little work. Now I'll use a single thread to compute an entire block of C.
+// thread receives little work. Now I'll use a single thread to compute an entire tile of C.
 
 // It actually gave worse performance than kernel1.
-// I think the problem is that using a thread for block serializes the computation.
-// In any case, using blocks will be important for working with whole cache lines.
-// This then points to using blocks for loading memory into shared memory,
-// but keep using multiple threads for block.
+// I think the problem is that using a thread for tile serializes the computation.
+// In any case, using tiles will be important for working with whole cache lines.
+// This then points to using tiles for loading memory into shared memory,
+// but keep using multiple threads for tile.
 
 __global__ void kernel2(
     uint const m,
@@ -27,21 +28,21 @@ __global__ void kernel2(
     float const beta,
     float * const C
 ) {
-    // We'll compute a block C_IJ of C.
-    // (I,J) is indexing the block, not a single float of C.
+    // We'll compute a tile C_IJ of C.
+    // (I,J) is indexing the tile, not a single float of C.
     uint const I {blockDim.x * blockIdx.x + threadIdx.x};
     uint const J {blockDim.y * blockIdx.y + threadIdx.y};
 
-    // Do the block multiplication
-    for (uint i_block {0}; i_block < BLOCKSIZE_KERNEL2; ++i_block) {
-        uint const i {I * BLOCKSIZE_KERNEL2 + i_block};
+    // Do the tile multiplication
+    for (uint i_tile {0}; i_tile < TILESIZE_KERNEL2; ++i_tile) {
+        uint const i {I * TILESIZE_KERNEL2 + i_tile};
 
         if (i >= m) {
             break;
         }
 
-        for (uint j_block {0}; j_block < BLOCKSIZE_KERNEL2; ++j_block) {
-            uint const j {J * BLOCKSIZE_KERNEL2 + j_block};
+        for (uint j_tile {0}; j_tile < TILESIZE_KERNEL2; ++j_tile) {
+            uint const j {J * TILESIZE_KERNEL2 + j_tile};
 
             if (j >= n) {
                 break;
@@ -60,3 +61,7 @@ __global__ void kernel2(
         }
     }
 };
+
+dim3 gridDimKernel2(uint const m, uint const n) {
+    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2), CEIL_DIV(n, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2), 1);
+}

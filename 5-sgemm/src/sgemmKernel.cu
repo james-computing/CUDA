@@ -9,6 +9,7 @@
 #include "../include/kernel7.cuh"
 #include "../include/kernel8.cuh"
 #include "../include/kernel9.cuh"
+#include "../include/kernel10.cuh"
 
 #include "../include/ceildiv.hpp"
 
@@ -47,50 +48,46 @@ void sgemmKernel(
     dim3 gridDim;
     dim3 blockDim; // supports up to 1024 = 32 * 32 threads for my GPU
 
-    uint constexpr BLOCKSIZE {32};
-
     switch(kernelNumber) {
         case 1:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE), CEIL_DIV(n, BLOCKSIZE), 1};
-            blockDim = {BLOCKSIZE, BLOCKSIZE, 1};
+            gridDim = gridDimKernel1(m, n);
+            blockDim = blockDimKernel1();
             break;
         case 2:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE * BLOCKSIZE_KERNEL2), CEIL_DIV(n, BLOCKSIZE * BLOCKSIZE_KERNEL2), 1};
-            blockDim = {BLOCKSIZE, BLOCKSIZE, 1};
+            gridDim = gridDimKernel2(m, n);
+            blockDim = blockDimKernel2();
             break;
         case 3:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE_KERNEL3), CEIL_DIV(n, BLOCKSIZE_KERNEL3), 1};
-            blockDim = {BLOCKSIZE_KERNEL3, BLOCKSIZE_KERNEL3, 1}; // would like to use 64 here, but can't, 32 is the max.
+            gridDim = gridDimKernel3(m, n);
+            blockDim = blockDimKernel3();
             break;
         case 4:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE_KERNEL4), CEIL_DIV(n, BLOCKSIZE_KERNEL4), 1};
-            blockDim = {BLOCKSIZE_KERNEL4, BLOCKSIZE_KERNEL4, 1};
+            gridDim = gridDimKernel4(m, n);
+            blockDim = blockDimKernel4();
             break;
         case 5:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE_KERNEL5), CEIL_DIV(n, BLOCKSIZE_KERNEL5), 1};
-            blockDim = {BLOCKSIZE_KERNEL5, BLOCKSIZE_KERNEL5, 1};
+            gridDim = gridDimKernel5(m, n);
+            blockDim = blockDimKernel5();
             break;
         case 6:
-            gridDim = {CEIL_DIV(m, BLOCKSIZE_KERNEL6), CEIL_DIV(n, BLOCKSIZE_KERNEL6), 1};
-            blockDim = {BLOCKSIZE_KERNEL6, BLOCKSIZE_KERNEL6, 1};
+            gridDim = gridDimKernel6(m, n);
+            blockDim = blockDimKernel6();
             break;
         case 7:
-            // A thread computes a TX x TY block of C.
-            // A thread block computes a BX*TX x BY*TY block of C.
-            gridDim = {CEIL_DIV(m, BX_KERNEL7 * TX_KERNEL7), CEIL_DIV(n, BY_KERNEL7 * TY_KERNEL7), 1};
-            blockDim = {BX_KERNEL7, BY_KERNEL7, 1};
+            gridDim = gridDimKernel7(m, n);
+            blockDim = blockDimKernel7();
             break;
         case 8:
-            // A thread computes a TX x TY block of C.
-            // A thread block computes a BX*TX x BY*TY block of C.
-            gridDim = {CEIL_DIV(m, BX_KERNEL8 * TX_KERNEL8), CEIL_DIV(n, BY_KERNEL8 * TY_KERNEL8), 1};
-            blockDim = {BX_KERNEL8, BY_KERNEL8, 1};
+            gridDim = gridDimKernel8(m, n);
+            blockDim = blockDimKernel8();
             break;
         case 9:
-            // A thread computes a TX x TY block of C.
-            // A thread block computes a BX*TX x BY*TY block of C.
-            gridDim = {CEIL_DIV(m, BX_KERNEL9 * TX_KERNEL9), CEIL_DIV(n, BY_KERNEL9 * TY_KERNEL9), 1};
-            blockDim = {BX_KERNEL9, BY_KERNEL9, 1};
+            gridDim = gridDimKernel9(m, n);
+            blockDim = blockDimKernel9();
+            break;
+        case 10:
+            gridDim = gridDimKernel10(m, n);
+            blockDim = blockDimKernel10();
             break;
         default:
             throw std::runtime_error("No definition of gridDim for kernel");
@@ -137,6 +134,9 @@ void sgemmKernel(
             break;
         case 9:
             kernel9<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+            break;
+        case 10:
+            kernel10<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
             break;
         default:
             throw std::runtime_error("Unknown kernel");
@@ -198,6 +198,9 @@ void sgemmKernel(
                 break;
             case 9:
                 kernel9<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+                break;
+            case 10:
+                kernel10<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
                 break;
             default:
                 throw std::runtime_error("Unknown kernel");

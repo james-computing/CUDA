@@ -134,3 +134,7 @@ __global__ void kernel4(
         C[ij] = alpha * AB_ij + beta * C[ij];
     }
 };
+
+dim3 gridDimKernel4(uint const m, uint const n) {
+    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL4), CEIL_DIV(n, BLOCKSIZE_KERNEL4), 1);
+}

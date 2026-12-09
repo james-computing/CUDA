@@ -154,8 +154,9 @@ int main() {
     std::cout << "m * n = " << m * n << std::endl;
 
     // 5  is too bad
-    std::vector<uint> kernelNumbers {1, 2, 3, 4, 6, 7, 8, 9};
-    //std::vector<uint> kernelNumbers {9};
+    // 6 improves on 5 by using float4, but still is bad.
+    std::vector<uint> kernelNumbers {1, 2, 3, 4, 7, 8, 9, 10};
+    //std::vector<uint> kernelNumbers {8, 10};
 
     run(m, n, k, kernelNumbers);
 

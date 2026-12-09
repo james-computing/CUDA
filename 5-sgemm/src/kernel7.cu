@@ -210,3 +210,9 @@ __global__ void kernel7(
         }
     }
 }
+
+// A thread computes a TX x TY block of C.
+// A thread block computes a BX*TX x BY*TY block of C.
+dim3 gridDimKernel7(uint const m, uint const n) {
+    return dim3(CEIL_DIV(m, BX_KERNEL7 * TX_KERNEL7), CEIL_DIV(n, BY_KERNEL7 * TY_KERNEL7), 1);
+}

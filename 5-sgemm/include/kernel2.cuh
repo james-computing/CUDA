@@ -6,7 +6,8 @@
 // B kxn
 // C mxn
 
-uint constexpr BLOCKSIZE_KERNEL2 {1}; // Better performace was 1, which reduces to the idea of kernel1. That is, kernel2 is less performant any block size greater than 1.
+uint constexpr BLOCKSIZE_KERNEL2 {32};
+uint constexpr TILESIZE_KERNEL2 {1}; // Better performace was 1, which reduces to the idea of kernel1. That is, kernel2 is less performant any tile size greater than 1.
 
 __global__ void kernel2(
     uint const m,
@@ -18,3 +19,9 @@ __global__ void kernel2(
     float const beta,
     float * const C
 );
+
+dim3 gridDimKernel2(uint const m, uint const n);
+
+dim3 constexpr blockDimKernel2() {
+    return dim3(BLOCKSIZE_KERNEL2, BLOCKSIZE_KERNEL2, 1);
+}

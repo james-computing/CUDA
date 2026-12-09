@@ -173,3 +173,7 @@ __global__ void kernel6(
         
     }
 };
+
+dim3 gridDimKernel6(uint const m, uint const n) {
+    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL6), CEIL_DIV(n, BLOCKSIZE_KERNEL6), 1);
+}

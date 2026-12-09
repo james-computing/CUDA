@@ -1,5 +1,6 @@
 #include "../include/kernel1.cuh"
 #include "../include/lexicographicIndex.cuh"
+#include "../include/ceildiv.hpp"
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -34,3 +35,7 @@ __global__ void kernel1(
         C[ij] = alpha * AB_ij + beta * C[ij];
     }
 };
+
+dim3 gridDimKernel1(uint const m, uint const n) {
+    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL1), CEIL_DIV(n, BLOCKSIZE_KERNEL1), 1);
+}
