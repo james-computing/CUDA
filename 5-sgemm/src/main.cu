@@ -76,7 +76,9 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
             d_C_initial,
             d_C,
             h_C,
-            h_C_reference, // only needed if COMPARE_OUTPUT_TO_CUBLAS is true
+#if COMPARE_OUTPUT_TO_CUBLAS == true
+            h_C_reference,
+#endif
             kernelNumber
         );
     }
