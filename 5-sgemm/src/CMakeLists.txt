@@ -18,6 +18,6 @@ target_sources(app
         kernel9.cu
         kernel10.cu
         print.cu
-        sgemmCublas.cu
-        sgemmKernel.cu
+        launchSGEMMCublas.cu
+        launchSGEMMKernel.cu
 )

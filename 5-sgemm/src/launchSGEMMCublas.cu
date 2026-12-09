@@ -1,9 +1,9 @@
-#include "../include/sgemmCublas.cuh"
+#include "../include/launchSGEMMCublas.cuh"
 
 #include <cublas_v2.h> // basic linear algebra optimized for CUDA
 #include <iostream>
 
-void sgemmCublas(
+void launchSGEMMCublas(
     uint const m,
     uint const n,
     uint const k,

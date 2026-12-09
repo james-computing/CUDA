@@ -2,8 +2,8 @@
 #include <vector>
 
 #include "../include/initMatrices.cuh"
-#include "../include/sgemmCublas.cuh"
-#include "../include/sgemmKernel.cuh"
+#include "../include/launchSGEMMCublas.cuh"
+#include "../include/launchSGEMMKernel.cuh"
 
 void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbers) {
     float constexpr alpha {1};
@@ -62,10 +62,10 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
 
     //printInput(m, n, k, alpha, beta, d_A, d_B, d_C_initial);
 
-    sgemmCublas(m, n, k, alpha, d_A, d_B, beta, d_C_initial, d_C, h_C_reference);
+    launchSGEMMCublas(m, n, k, alpha, d_A, d_B, beta, d_C_initial, d_C, h_C_reference);
 
     for (uint const kernelNumber : kernelNumbers) {
-        sgemmKernel(
+        launchSGEMMKernel(
             m,
             n,
             k,

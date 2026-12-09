@@ -1,4 +1,4 @@
-#include "../include/sgemmKernel.cuh"
+#include "../include/launchSGEMMKernel.cuh"
 
 #include "../include/kernel1.cuh"
 #include "../include/kernel2.cuh"
@@ -17,7 +17,7 @@
 #define COMPARE_OUTPUT_TO_CUBLAS true
 #define PRINT_RESULTS false
 
-void sgemmKernel(
+void launchSGEMMKernel(
     uint const m,
     uint const n,
     uint const k,
