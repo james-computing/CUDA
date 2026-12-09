@@ -1,7 +1,5 @@
 #pragma once
 
-#include "../include/profiling.hpp"
-
 void sgemmKernel(
     uint const m,
     uint const n,
@@ -15,7 +13,4 @@ void sgemmKernel(
     float * const h_C, // host array to store d_C
     float const * const h_C_reference,
     uint const kernelNumber
-#if PROFILE_WITH_NSIGHT == false
-    ,float const cublasElapsedTime
-#endif
 );

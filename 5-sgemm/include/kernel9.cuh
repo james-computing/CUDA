@@ -44,3 +44,14 @@ dim3 gridDimKernel9(uint const m, uint const n);
 dim3 constexpr blockDimKernel9() {
     return dim3(BX_KERNEL9, BY_KERNEL9, 1);
 }
+
+void launchKernel9(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const A,
+    float const * const B,
+    float const beta,
+    float * const C
+);

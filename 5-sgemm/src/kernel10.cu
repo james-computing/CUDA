@@ -201,3 +201,18 @@ __global__ void kernel10(
 dim3 gridDimKernel10(uint const m, uint const n) {
     return dim3(CEIL_DIV(m, BX_KERNEL10 * TX_KERNEL10), CEIL_DIV(n, BY_KERNEL10 * TY_KERNEL10), 1);
 }
+
+void launchKernel10(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const d_A,
+    float const * const d_B,
+    float const beta,
+    float * const d_C
+) {
+    dim3 const gridDim = gridDimKernel10(m, n);
+    dim3 constexpr blockDim = blockDimKernel10();
+    kernel10<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+}

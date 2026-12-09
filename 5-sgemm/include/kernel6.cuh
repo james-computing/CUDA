@@ -24,3 +24,14 @@ dim3 gridDimKernel6(uint const m, uint const n);
 dim3 constexpr blockDimKernel6() {
     return dim3(BLOCKSIZE_KERNEL6, BLOCKSIZE_KERNEL6, 1);
 }
+
+void launchKernel6(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const A,
+    float const * const B,
+    float const beta,
+    float * const C
+);

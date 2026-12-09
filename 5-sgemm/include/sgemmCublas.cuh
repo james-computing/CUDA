@@ -1,6 +1,6 @@
 #pragma once
 
-float sgemmCublas(
+void sgemmCublas(
     uint const m,
     uint const n,
     uint const k,

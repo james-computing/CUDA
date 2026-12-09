@@ -135,3 +135,18 @@ __global__ void kernel5(
 dim3 gridDimKernel5(uint const m, uint const n) {
     return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL5), CEIL_DIV(n, BLOCKSIZE_KERNEL5), 1);
 }
+
+void launchKernel5(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const d_A,
+    float const * const d_B,
+    float const beta,
+    float * const d_C
+) {
+    dim3 const gridDim = gridDimKernel5(m, n);
+    dim3 constexpr blockDim = blockDimKernel5();
+    kernel5<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+}

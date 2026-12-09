@@ -24,3 +24,14 @@ dim3 gridDimKernel3(uint const m, uint const n);
 dim3 constexpr blockDimKernel3() {
     return dim3(BLOCKSIZE_KERNEL3, BLOCKSIZE_KERNEL3, 1); // would like to use 64 here, but can't, 32 is the max.
 }
+
+void launchKernel3(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const A,
+    float const * const B,
+    float const beta,
+    float * const C
+);

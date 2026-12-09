@@ -62,7 +62,7 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
 
     //printInput(m, n, k, alpha, beta, d_A, d_B, d_C_initial);
 
-    float const cublasElapsedTime {sgemmCublas(m, n, k, alpha, d_A, d_B, beta, d_C_initial, d_C, h_C_reference)};
+    sgemmCublas(m, n, k, alpha, d_A, d_B, beta, d_C_initial, d_C, h_C_reference);
 
     for (uint const kernelNumber : kernelNumbers) {
         sgemmKernel(
@@ -78,9 +78,6 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
             h_C,
             h_C_reference, // only needed if COMPARE_OUTPUT_TO_CUBLAS is true
             kernelNumber
-#if PROFILE_WITH_NSIGHT == false
-            ,cublasElapsedTime
-#endif
         );
     }
 

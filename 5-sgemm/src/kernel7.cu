@@ -216,3 +216,18 @@ __global__ void kernel7(
 dim3 gridDimKernel7(uint const m, uint const n) {
     return dim3(CEIL_DIV(m, BX_KERNEL7 * TX_KERNEL7), CEIL_DIV(n, BY_KERNEL7 * TY_KERNEL7), 1);
 }
+
+void launchKernel7(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const d_A,
+    float const * const d_B,
+    float const beta,
+    float * const d_C
+) {
+    dim3 const gridDim = gridDimKernel7(m, n);
+    dim3 constexpr blockDim = blockDimKernel7();
+    kernel7<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+}

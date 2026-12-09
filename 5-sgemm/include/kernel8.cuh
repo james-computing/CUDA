@@ -44,3 +44,14 @@ dim3 gridDimKernel8(uint const m, uint const n);
 dim3 constexpr blockDimKernel8() {
     return dim3(BX_KERNEL8, BY_KERNEL8, 1);
 }
+
+void launchKernel8(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const A,
+    float const * const B,
+    float const beta,
+    float * const C
+);

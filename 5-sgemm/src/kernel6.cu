@@ -177,3 +177,18 @@ __global__ void kernel6(
 dim3 gridDimKernel6(uint const m, uint const n) {
     return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL6), CEIL_DIV(n, BLOCKSIZE_KERNEL6), 1);
 }
+
+void launchKernel6(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const d_A,
+    float const * const d_B,
+    float const beta,
+    float * const d_C
+) {
+    dim3 const gridDim = gridDimKernel6(m, n);
+    dim3 constexpr blockDim = blockDimKernel6();
+    kernel6<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+}

@@ -39,3 +39,18 @@ __global__ void kernel1(
 dim3 gridDimKernel1(uint const m, uint const n) {
     return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL1), CEIL_DIV(n, BLOCKSIZE_KERNEL1), 1);
 }
+
+void launchKernel1(
+    uint const m,
+    uint const n,
+    uint const k,
+    float const alpha,
+    float const * const d_A,
+    float const * const d_B,
+    float const beta,
+    float * const d_C
+) {
+    dim3 const gridDim = gridDimKernel1(m, n);
+    dim3 constexpr blockDim = blockDimKernel1();
+    kernel1<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+}
