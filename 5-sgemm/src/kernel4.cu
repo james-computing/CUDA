@@ -8,8 +8,8 @@
 // B kxn
 // C mxn
 
-// kernel 4 will load the blocks of A and store them transposed in shared memory, for better cache locality.
-// Also, we have space to store 4x the amount of blocks. Use it to compute 4 block multiplications in parallel
+// kernel4 changes kernel3 by using more shared memory.
+// We have space to store 4x the amount of blocks. Use it to compute 4 block multiplications in parallel
 // before __syncthreads. This makes the code more parallel.
 // Yet another possible optimization is to use vector instructions, to parallelize the inner product computation.
 
