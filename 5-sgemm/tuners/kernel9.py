@@ -25,7 +25,8 @@ tune_params = dict()
 # Must use parameters names that are different from the ones used in the kernel.
 # This is because Kernel Tuner will insert macros with the parameter names.
 
-# BX=16, BY=16, TX=1, TY=4, L=64, time=10.450ms
+# BX=16, BY=16, TX=1, TY=4, L=64, time=10.608ms
+# BX=16, BY=16, TX=4, TY=2, L=64, time=10.584ms
 
 tune_params["BX"] = [16, 32, 64, 128, 256]
 tune_params["BY"] = [16, 32, 64, 128, 256]

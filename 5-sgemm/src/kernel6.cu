@@ -8,7 +8,7 @@
 // B kxn
 // C mxn
 
-// Use float4 in the k direction.
+// kernel6 changes kernel5 by using float4 in the k direction.
 __global__ void kernel6(
     uint const m,
     uint const n,
@@ -70,7 +70,7 @@ __global__ void kernel6(
 
                 // The thread loads the entries with indices (threadIdx.x, threadIdx.y) relative to the block.
                 // The absolute row of A is i, and the absolute column of B is j.
-                // The non trivial cases are the absolute column of A and absolute row of B.
+                // The non trivial cases are the absolute column of A and absolute roindex_A_t_storew of B.
                 // These are the following.
                 uint const j_A_load {L * BLOCKSIZE_KERNEL6 + threadIdx.y};
                 uint const i_B_load {L * BLOCKSIZE_KERNEL6 + threadIdx.x};
