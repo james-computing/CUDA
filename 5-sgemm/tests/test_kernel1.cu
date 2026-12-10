@@ -62,9 +62,9 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     --indexForMaxAbsoluteValue;
 
     // The index should be >= 0
-    EXPECT_GE(indexForMaxAbsoluteValue, 0);
+    ASSERT_GE(indexForMaxAbsoluteValue, 0);
     // The index should also be bounded by the array size, that is, index < size_C.
-    EXPECT_LT(indexForMaxAbsoluteValue, size_C);
+    ASSERT_LT(indexForMaxAbsoluteValue, size_C);
 
     // Get the max absolute value corresponding to the index obtained.
     // The value is in device memory, so we need to copy from device to host.
