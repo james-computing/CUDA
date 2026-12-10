@@ -57,11 +57,11 @@ void initMatricesAsZero(
     if (cuda_error != cudaSuccess) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }
-    cudaMemset(d_B, 0, size_B);
+    cuda_error = cudaMemset(d_B, 0, size_B);
     if (cuda_error != cudaSuccess) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }
-    cudaMemset(d_C_initial, 0, size_C);
+    cuda_error = cudaMemset(d_C_initial, 0, size_C);
     if (cuda_error != cudaSuccess) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }
