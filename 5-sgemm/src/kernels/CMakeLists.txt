@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.2)
 
-project(CudaProgramming LANGUAGES CXX CUDA)
+project(CUDAProgramming LANGUAGES CXX CUDA)
 
 target_sources(core_lib
     PRIVATE
