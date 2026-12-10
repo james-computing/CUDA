@@ -4,7 +4,6 @@ project(app LANGUAGES CXX CUDA)
 
 target_sources(core_lib
     PRIVATE
-        factorial.cpp
         initMatrices.cu
 )
 

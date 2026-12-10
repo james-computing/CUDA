@@ -14,7 +14,6 @@ add_executable(unit_tests)
 
 target_sources(unit_tests
     PRIVATE
-        test_factorial.cpp
         test_kernel1.cu
 )
 
