@@ -14,12 +14,6 @@ set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 #find_package(CUDAToolkit REQUIRED)
 
 add_library(core_lib)
-target_sources(core_lib
-    PRIVATE
-        src/factorial.cpp
-        src/initMatrices.cu
-        src/kernel1.cu
-)
 
 add_executable(app)
 

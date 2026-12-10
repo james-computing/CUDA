@@ -1,10 +1,6 @@
-#include "../include/kernel9.cuh"
-#include "../include/lexicographicIndex.cuh"
-#include "../include/ceildiv.hpp"
-
-#ifdef kernel_tuner
-#include "../src/lexicographicIndex.cu"
-#endif
+#include "../../include/kernels/kernel9.cuh"
+#include "../../include/lexicographicIndex.cuh"
+#include "../../include/ceildiv.hpp"
 
 // Each kernel computer alpha*A*B + beta*C
 

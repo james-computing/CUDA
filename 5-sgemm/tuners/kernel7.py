@@ -46,7 +46,7 @@ def params_are_valid(BX, BY, TX, TY, L):
     b8 = (sharedArraySize < maxFloatsInSharedMemory)
     return b1 and b2 and b3 and b4 and b5 and b6 and b7 and b8
 
-kernel_src = "../src/kernel7.cu"
+kernel_src = "../src/kernels/kernel7.cu"
 src_dir = os.path.dirname(os.path.abspath(kernel_src))
 problem_size = (m,n)
 

@@ -1,4 +1,4 @@
-#include "../include/kernel1.cuh"
+#include "../include/kernels/kernel1.cuh"
 
 #include <gtest/gtest.h>
 #include <cublas_v2.h>

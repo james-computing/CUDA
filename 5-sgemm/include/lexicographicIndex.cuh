@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef kernel_tuner
-#include "../include/uint.hpp" // for Kernel Tuner
+#include "uint.hpp" // for Kernel Tuner
 #endif
 
 // Index of a 1D array that corresponds to row i and column j, for a column major matrix.

@@ -47,7 +47,7 @@ def params_are_valid(BX, BY, TX, TY, L):
     b9 = (BX * BY <= 1024)
     return b1 and b2 and b3 and b4 and b5 and b6 and b7 and b8 and b9
 
-kernel_src = "../src/kernel8.cu"
+kernel_src = "../src/kernels/kernel8.cu"
 src_dir = os.path.dirname(os.path.abspath(kernel_src))
 problem_size = (m,n)
 

@@ -1,15 +1,15 @@
 #include "../include/launchSGEMMKernel.cuh"
 
-#include "../include/kernel1.cuh"
-#include "../include/kernel2.cuh"
-#include "../include/kernel3.cuh"
-#include "../include/kernel4.cuh"
-#include "../include/kernel5.cuh"
-#include "../include/kernel6.cuh"
-#include "../include/kernel7.cuh"
-#include "../include/kernel8.cuh"
-#include "../include/kernel9.cuh"
-#include "../include/kernel10.cuh"
+#include "../include/kernels/kernel1.cuh"
+#include "../include/kernels/kernel2.cuh"
+#include "../include/kernels/kernel3.cuh"
+#include "../include/kernels/kernel4.cuh"
+#include "../include/kernels/kernel5.cuh"
+#include "../include/kernels/kernel6.cuh"
+#include "../include/kernels/kernel7.cuh"
+#include "../include/kernels/kernel8.cuh"
+#include "../include/kernels/kernel9.cuh"
+#include "../include/kernels/kernel10.cuh"
 
 #include <iostream>
 

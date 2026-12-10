@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef kernel_tuner
-#include "../include/uint.hpp" // for Kernel Tuner
+#include "../../include/uint.hpp" // for Kernel Tuner
 #endif
 
 // Each kernel computer alpha*A*B + beta*C

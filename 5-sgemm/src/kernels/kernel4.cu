@@ -1,6 +1,6 @@
-#include "../include/kernel4.cuh"
-#include "../include/lexicographicIndex.cuh"
-#include "../include/ceildiv.hpp"
+#include "../../include/kernels/kernel4.cuh"
+#include "../../include/lexicographicIndex.cuh"
+#include "../../include/ceildiv.hpp"
 
 // Each kernel computer alpha*A*B + beta*C
 
