@@ -15,11 +15,14 @@ add_executable(unit_tests)
 target_sources(unit_tests
     PRIVATE
         test_factorial.cpp
+        test_kernel1.cu
 )
 
 target_link_libraries(unit_tests
     PRIVATE
         core_lib
+        cublas
+        curand
         GTest::gtest_main # Google Tests
 )
 

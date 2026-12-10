@@ -10,7 +10,6 @@
 // Choose the init mode
 #define INIT_MODE INIT_RANDOMLY
 
-#if INIT_MODE == INIT_RANDOMLY
 void initMatricesRandomly(
     uint const m,
     uint const n,
@@ -20,8 +19,6 @@ void initMatricesRandomly(
     float * const d_C_initial
 );
 
-#elif INIT_MODE == INIT_AS_ZERO
-
 void initMatricesAsZero(
     uint const m,
     uint const n,
@@ -30,8 +27,6 @@ void initMatricesAsZero(
     float * const d_B,
     float * const d_C_initial
 );
-
-#elif INIT_MODE == INIT_AS_IDENTITY
 
 void initMatricesAsIdentity(
     uint const m,
@@ -43,8 +38,6 @@ void initMatricesAsIdentity(
     float * const d_C_initial
 );
 
-#elif INIT_MODE == INIT_AS_CONSTANT
-
 void initMatricesAsConstant(
     uint const m,
     uint const n,
@@ -53,8 +46,6 @@ void initMatricesAsConstant(
     float * const d_B,
     float * const d_C_initial
 );
-
-#elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
 
 void initMatricesAsIncreasingDiagonal(
     uint const m,
@@ -66,8 +57,6 @@ void initMatricesAsIncreasingDiagonal(
     float * const d_C_initial
 );
 
-#elif INIT_MODE == INIT_AS_LEXICOGRAPHIC_SEQUENCE
-
 void initMatricesAsLexicographicSequence(
     uint const m,
     uint const n,
@@ -77,5 +66,3 @@ void initMatricesAsLexicographicSequence(
     float * const h_C,
     float * const d_C_initial
 );
-
-#endif

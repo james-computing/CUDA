@@ -3,7 +3,6 @@
 #include <iostream>
 #include <curand.h> // random numbers on the GPU with CUDA
 
-#if INIT_MODE == INIT_RANDOMLY
 void initMatricesRandomly(
     uint const m,
     uint const n,
@@ -42,8 +41,6 @@ void initMatricesRandomly(
     curandDestroyGenerator(curandGenerator);
 }
 
-#elif INIT_MODE == INIT_AS_ZERO
-
 void initMatricesAsZero(
     uint const m,
     uint const n,
@@ -59,8 +56,6 @@ void initMatricesAsZero(
     cudaMemset(d_B, 0, size_B);
     cudaMemset(d_C_initial, 0, size_C);
 }
-
-#elif INIT_MODE == INIT_AS_IDENTITY
 
 void initMatricesAsIdentity(
     uint const m,
@@ -125,8 +120,6 @@ void initMatricesAsIdentity(
     h_B = nullptr;
 }
 
-#elif INIT_MODE == INIT_AS_CONSTANT
-
 void initMatricesAsConstant(
     uint const m,
     uint const n,
@@ -145,8 +138,6 @@ void initMatricesAsConstant(
     cudaMemset(d_B, constant, size_B);
     cudaMemset(d_C_initial, constant, size_C);
 }
-
-#elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
 
 void initMatricesAsIncreasingDiagonal(
     uint const m,
@@ -217,8 +208,6 @@ void initMatricesAsIncreasingDiagonal(
     h_B = nullptr;
 }
 
-#elif INIT_MODE == INIT_AS_LEXICOGRAPHIC_SEQUENCE
-
 void initMatricesAsLexicographicSequence(
     uint const m,
     uint const n,
@@ -269,5 +258,3 @@ void initMatricesAsLexicographicSequence(
     delete[] h_B;
     h_B = nullptr;
 }
-
-#endif

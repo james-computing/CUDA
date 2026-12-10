@@ -5,9 +5,9 @@ project(app LANGUAGES CXX CUDA)
 # source files
 target_sources(app
     PRIVATE
-        initMatrices.cu
+        #initMatrices.cu
         main.cu
-        kernel1.cu
+        #kernel1.cu
         kernel2.cu
         kernel3.cu
         kernel4.cu
