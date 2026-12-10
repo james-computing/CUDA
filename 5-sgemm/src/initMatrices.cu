@@ -52,9 +52,19 @@ void initMatricesAsZero(
     size_t const size_A {m * k * sizeof(float)};
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
-    cudaMemset(d_A, 0, size_A);
+    cudaError_t cuda_error;
+    cuda_error = cudaMemset(d_A, 0, size_A);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
     cudaMemset(d_B, 0, size_B);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
     cudaMemset(d_C_initial, 0, size_C);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
 }
 
 void initMatricesAsIdentity(
@@ -109,9 +119,19 @@ void initMatricesAsIdentity(
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
 
-    cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    cudaError_t cuda_error;
+    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
 
     // Cleanup
     delete[] h_A;
@@ -134,9 +154,19 @@ void initMatricesAsConstant(
     size_t const size_A {m * k * sizeof(float)};
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
-    cudaMemset(d_A, constant, size_A);
-    cudaMemset(d_B, constant, size_B);
-    cudaMemset(d_C_initial, constant, size_C);
+    cudaError_t cuda_error;
+    cuda_error = cudaMemset(d_A, constant, size_A);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemset(d_B, constant, size_B);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemset(d_C_initial, constant, size_C);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
 }
 
 void initMatricesAsIncreasingDiagonal(
@@ -197,9 +227,19 @@ void initMatricesAsIncreasingDiagonal(
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
 
-    cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    cudaError_t cuda_error;
+    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
 
     // Cleanup
     delete[] h_A;
@@ -248,9 +288,19 @@ void initMatricesAsLexicographicSequence(
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
 
-    cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    cudaError_t cuda_error;
+    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
 
     // Cleanup
     delete[] h_A;
