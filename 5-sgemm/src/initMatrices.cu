@@ -3,15 +3,12 @@
 #include <iostream>
 #include <curand.h> // random numbers on the GPU with CUDA
 
-void initMatricesRandomly(
-    uint const m,
-    uint const n,
-    uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const d_C_initial
+void initMatrixRandomly(
+    uint const rows,
+    uint const cols,
+    float * const d_M
 ) {
-    // Initialize the matrices randomly on the GPU
+    // Initialize the matrix randomly on the GPU
     curandGenerator_t curandGenerator;
     curandStatus_t curand_status; // use underscore, because curandStatus already exists and is an enum
     curand_status = curandCreateGenerator(&curandGenerator, CURAND_RNG_PSEUDO_DEFAULT);
@@ -24,17 +21,9 @@ void initMatricesRandomly(
         throw std::runtime_error("Failed to set CUDA random number generator seed");
     }
 
-    curand_status = curandGenerateUniform(curandGenerator, d_A, m * k);
+    curand_status = curandGenerateUniform(curandGenerator, d_M, rows * cols);
     if (curand_status != CURAND_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to initialize d_A with random numbers using curand");
-    }
-    curand_status = curandGenerateUniform(curandGenerator, d_B, k * n);
-    if (curand_status != CURAND_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to initialize d_B with random numbers using curand");
-    }
-    curand_status = curandGenerateUniform(curandGenerator, d_C_initial, m * n);
-    if (curand_status != CURAND_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to initialize d_C_initial with random numbers using curand");
+        throw std::runtime_error("Failed to initialize device matrix with random numbers using curand");
     }
 
     // Cleanup

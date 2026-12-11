@@ -13,7 +13,7 @@
 #define INIT_AS_INCREASING_DIAGONAL 4
 #define INIT_AS_LEXICOGRAPHIC_SEQUENCE 5
 // Choose the init mode
-#define INIT_MODE INIT_AS_CONSTANT
+#define INIT_MODE INIT_RANDOMLY
 
 void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbers) {
     float constexpr alpha {1};
@@ -55,7 +55,9 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
         throw std::runtime_error("Failed to alloc d_C_initial");
 
 #if INIT_MODE == INIT_RANDOMLY
-    initMatricesRandomly(m, n, k, d_A, d_B, d_C_initial);
+    initMatrixRandomly(m, k, d_A);
+    initMatrixRandomly(k, n, d_B);
+    initMatrixRandomly(m, n, d_C_initial);
 #elif INIT_MODE == INIT_AS_ZERO
     initMatrixAsZero(m, k, d_A);
     initMatrixAsZero(k, n, d_B);

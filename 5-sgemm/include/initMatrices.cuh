@@ -1,12 +1,9 @@
 #pragma once
 
-void initMatricesRandomly(
-    uint const m,
-    uint const n,
-    uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const d_C_initial
+void initMatrixRandomly(
+    uint const rows,
+    uint const cols,
+    float * const d_M
 );
 
 void initMatrixAsZero(
