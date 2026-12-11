@@ -3,11 +3,15 @@
 #include <gtest/gtest.h>
 #include <cublas_v2.h>
 #include "../include/initMatrices.cuh"
+#include "params_kernel.hpp"
 
-TEST(kernel1Test, ZeroInputGivesZeroOutput) {
-    uint constexpr m {2};
-    uint constexpr n {3};
-    uint constexpr k {5};
+class kernel1Test : public testing::TestWithParam<KernelParams> {};
+
+TEST_P(kernel1Test, ZeroInputGivesZeroOutput) {
+    KernelParams const matrixDims {GetParam()};
+    uint const m {matrixDims.m};
+    uint const n {matrixDims.n};
+    uint const k {matrixDims.k};
 
     float constexpr alpha {0};
     float constexpr beta {0};
@@ -15,10 +19,6 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     size_t const size_A {m * k * sizeof(float)};
     size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
-
-    float * h_C = new float[m * n];
-    if (h_C == nullptr)
-        throw std::runtime_error("Failed to alloc h_C");
 
     // Create device arrays
     float * d_A;
@@ -35,7 +35,9 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     if (cuda_error != cudaSuccess)
         throw std::runtime_error("Failed to alloc d_C");
 
-    initMatricesAsZero(m, n, k, d_A, d_B, d_C);
+    initMatrixAsZero(m, k, d_A);
+    initMatrixAsZero(k, n, d_B);
+    initMatrixAsZero(m, n, d_C);
 
     launchKernel1(m, n, k, alpha, d_A, d_B, beta, d_C);
 
@@ -55,9 +57,10 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     // I'll use cublasIsamax.
     // From CUDA Toolkit documentation:
     // This function finds the (smallest) index of the element of the maximum magnitude.
+    int const numberOfElements {static_cast<int>(m * n)}; // number of elements, not size in bytes!
     int constexpr incx {1};
     int indexForMaxAbsoluteValue {-1};
-    cublasIsamax(cublasHandle, size_C, d_C, incx, &indexForMaxAbsoluteValue);
+    cublasIsamax(cublasHandle, numberOfElements, d_C, incx, &indexForMaxAbsoluteValue);
     // cublasIsamax is 1-based, so subtract 1 to get a 0-based value.
     --indexForMaxAbsoluteValue;
 
@@ -72,7 +75,7 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     float const * const maxAbsoluteValueDevicePtr {d_C + indexForMaxAbsoluteValue};
     cuda_error = cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost);
     if (cuda_error != cudaSuccess) {
-        std::cerr << "Failed to copy C from device to host" << std::endl;
+        std::cerr << "Failed from device to host" << std::endl;
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }
 
@@ -85,9 +88,6 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
         throw std::runtime_error("Failed to destroy cublas handle");
     }
 
-    delete[] h_C;
-    h_C = nullptr;
-
     cudaFree(d_A);
     d_A = nullptr;
     cudaFree(d_B);
@@ -95,3 +95,5 @@ TEST(kernel1Test, ZeroInputGivesZeroOutput) {
     cudaFree(d_C);
     d_C = nullptr;
 }
+
+INSTANTIATE_TEST_SUITE_P(MatrixDims, kernel1Test, testing::ValuesIn(kernelParams));
