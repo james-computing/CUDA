@@ -15,7 +15,7 @@ add_executable(unit_tests)
 target_sources(unit_tests
     PRIVATE
         test_initMatrices.cu
-        test_kernel1.cu
+        test_kernels.cu
 )
 
 target_link_libraries(unit_tests

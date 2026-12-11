@@ -42,11 +42,11 @@ void initMatricesRandomly(
 }
 
 void initMatrixAsZero(
-    uint const rols,
+    uint const rows,
     uint const cols,
     float * const d_M
 ) {
-    size_t const size_M {rols * cols * sizeof(float)};
+    size_t const size_M {rows * cols * sizeof(float)};
     cudaError_t cuda_error;
     cuda_error = cudaMemset(d_M, 0, size_M);
     if (cuda_error != cudaSuccess) {

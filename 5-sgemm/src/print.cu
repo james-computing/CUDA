@@ -2,11 +2,11 @@
 
 #include <iostream>
 
-void printHostMatrix(uint const rols, uint const cols, float const * const h_M) {
+void printHostMatrix(uint const rows, uint const cols, float const * const h_M) {
     uint ij;
-    for (uint i {0}; i < rols; ++i) {
+    for (uint i {0}; i < rows; ++i) {
         for (uint j {0}; j < cols; ++j) {
-            ij = rols * j + i; // lexicographic index
+            ij = rows * j + i; // lexicographic index
             std::cout << h_M[ij] << ' ';
         }
         std::cout << std::endl;

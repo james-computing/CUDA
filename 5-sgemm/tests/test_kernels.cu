@@ -1,17 +1,19 @@
-#include "../include/kernels/kernel1.cuh"
+#include "params_kernel.hpp"
 
 #include <gtest/gtest.h>
 #include <cublas_v2.h>
+#include <tuple>
 #include "../include/initMatrices.cuh"
-#include "params_kernel.hpp"
 
-class kernel1Test : public testing::TestWithParam<KernelParams> {};
+class kernelTest : public testing::TestWithParam<KernelTestParams> {};
 
-TEST_P(kernel1Test, ZeroInputGivesZeroOutput) {
-    KernelParams const matrixDims {GetParam()};
-    uint const m {matrixDims.m};
-    uint const n {matrixDims.n};
-    uint const k {matrixDims.k};
+TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
+    std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
+    launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
+    KernelParams const kernelParams {std::get<1>(param)};
+    uint const m {kernelParams.m};
+    uint const n {kernelParams.n};
+    uint const k {kernelParams.k};
 
     float constexpr alpha {0};
     float constexpr beta {0};
@@ -39,7 +41,7 @@ TEST_P(kernel1Test, ZeroInputGivesZeroOutput) {
     initMatrixAsZero(k, n, d_B);
     initMatrixAsZero(m, n, d_C);
 
-    launchKernel1(m, n, k, alpha, d_A, d_B, beta, d_C);
+    launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
 
     cudaError_t lastError {cudaGetLastError()};
     if (lastError != cudaSuccess) {
@@ -96,4 +98,11 @@ TEST_P(kernel1Test, ZeroInputGivesZeroOutput) {
     d_C = nullptr;
 }
 
-INSTANTIATE_TEST_SUITE_P(MatrixDims, kernel1Test, testing::ValuesIn(kernelParams));
+INSTANTIATE_TEST_SUITE_P(
+    InstanceName, // lack of better name
+    kernelTest,
+    testing::Combine(
+        testing::ValuesIn(namedLaunchKernelArray),
+        testing::ValuesIn(kernelParams)
+    )
+);

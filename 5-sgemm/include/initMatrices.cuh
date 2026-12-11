@@ -10,7 +10,7 @@ void initMatricesRandomly(
 );
 
 void initMatrixAsZero(
-    uint const rols,
+    uint const rows,
     uint const cols,
     float * const d_M
 );

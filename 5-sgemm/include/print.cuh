@@ -1,6 +1,6 @@
 #pragma once
 
-void printHostMatrix(uint const rols, uint const cols, float const * const h_M);
+void printHostMatrix(uint const rows, uint const cols, float const * const h_M);
 
 void printInput(
     uint const m,

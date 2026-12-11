@@ -8,9 +8,9 @@ class initMatrixAsZeroTest : public testing::TestWithParam<InitMatrixParams> {};
 
 TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     InitMatrixParams matrixDims {GetParam()};
-    uint const rols {matrixDims.rols};
+    uint const rows {matrixDims.rows};
     uint const cols {matrixDims.cols};
-    size_t const size_M {rols * cols * sizeof(float)};
+    size_t const size_M {rows * cols * sizeof(float)};
 
     float * d_M;
     cudaError_t cuda_error;
@@ -19,7 +19,7 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }
 
-    initMatrixAsZero(rols, cols, d_M);
+    initMatrixAsZero(rows, cols, d_M);
 
     cublasHandle_t cublasHandle;
     cublasStatus_t cublasStatus;
@@ -32,7 +32,7 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     // I'll use cublasIsamax.
     // From CUDA Toolkit documentation:
     // This function finds the (smallest) index of the element of the maximum magnitude.
-    int const numberOfElements {static_cast<int>(rols * cols)}; // number of elements, not size in bytes!
+    int const numberOfElements {static_cast<int>(rows * cols)}; // number of elements, not size in bytes!
     int constexpr incx {1};
     int indexForMaxAbsoluteValue {-1};
     cublasIsamax(cublasHandle, numberOfElements, d_M, incx, &indexForMaxAbsoluteValue);
@@ -57,4 +57,8 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     EXPECT_EQ(maxAbsoluteValue, 0.0);
 }
 
-INSTANTIATE_TEST_SUITE_P(MatrixDims, initMatrixAsZeroTest, testing::ValuesIn(initMatrixParams));
+INSTANTIATE_TEST_SUITE_P(
+    InstanceName, // lack of better name,
+    initMatrixAsZeroTest,
+    testing::ValuesIn(initMatrixParams)
+);
