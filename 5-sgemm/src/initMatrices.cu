@@ -127,30 +127,15 @@ void initMatricesAsIdentity(
     h_B = nullptr;
 }
 
-void initMatricesAsConstant(
-    uint const m,
-    uint const n,
-    uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const d_C_initial
+void initMatrixAsConstant(
+    uint const rows,
+    uint const cols,
+    float * const d_M
 ) {
-    std::cout << "init matrices as constant" << std::endl;
-    
     int constexpr constant {63}; // cudaMemset doesn't work with float
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
+    size_t const size_M {rows * cols * sizeof(float)};
     cudaError_t cuda_error;
-    cuda_error = cudaMemset(d_A, constant, size_A);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemset(d_B, constant, size_B);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemset(d_C_initial, constant, size_C);
+    cuda_error = cudaMemset(d_M, constant, size_M);
     if (cuda_error != cudaSuccess) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }

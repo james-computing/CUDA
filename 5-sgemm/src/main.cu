@@ -13,7 +13,7 @@
 #define INIT_AS_INCREASING_DIAGONAL 4
 #define INIT_AS_LEXICOGRAPHIC_SEQUENCE 5
 // Choose the init mode
-#define INIT_MODE INIT_RANDOMLY
+#define INIT_MODE INIT_AS_CONSTANT
 
 void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbers) {
     float constexpr alpha {1};
@@ -63,7 +63,9 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
 #elif INIT_MODE == INIT_AS_IDENTITY
     initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_CONSTANT
-    initMatricesAsConstant(m, n, k, d_A, d_B, d_C_initial);
+    initMatrixAsConstant(m, k, d_A);
+    initMatrixAsConstant(k, n, d_B);
+    initMatrixAsConstant(m, n, d_C_initial);
 #elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
     initMatricesAsIncreasingDiagonal(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_LEXICOGRAPHIC_SEQUENCE
