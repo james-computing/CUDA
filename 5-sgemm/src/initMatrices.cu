@@ -41,27 +41,14 @@ void initMatricesRandomly(
     curandDestroyGenerator(curandGenerator);
 }
 
-void initMatricesAsZero(
-    uint const m,
-    uint const n,
-    uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const d_C_initial
+void initMatrixAsZero(
+    uint const rols,
+    uint const cols,
+    float * const d_M
 ) {
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
+    size_t const size_M {rols * cols * sizeof(float)};
     cudaError_t cuda_error;
-    cuda_error = cudaMemset(d_A, 0, size_A);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemset(d_B, 0, size_B);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemset(d_C_initial, 0, size_C);
+    cuda_error = cudaMemset(d_M, 0, size_M);
     if (cuda_error != cudaSuccess) {
         throw std::runtime_error(cudaGetErrorString(cuda_error));
     }

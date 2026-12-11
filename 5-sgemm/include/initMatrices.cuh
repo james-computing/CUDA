@@ -19,13 +19,10 @@ void initMatricesRandomly(
     float * const d_C_initial
 );
 
-void initMatricesAsZero(
-    uint const m,
-    uint const n,
-    uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const d_C_initial
+void initMatrixAsZero(
+    uint const rols,
+    uint const cols,
+    float * const d_M
 );
 
 void initMatricesAsIdentity(

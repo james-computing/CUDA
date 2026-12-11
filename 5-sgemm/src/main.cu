@@ -47,7 +47,9 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
 #if INIT_MODE == INIT_RANDOMLY
     initMatricesRandomly(m, n, k, d_A, d_B, d_C_initial);
 #elif INIT_MODE == INIT_AS_ZERO
-    initMatricesAsZero(m, n, k, d_A, d_B, d_C_initial);
+    initMatrixAsZero(m, k, d_A);
+    initMatrixAsZero(k, n, d_B);
+    initMatrixAsZero(m, n, d_C_initial);
 #elif INIT_MODE == INIT_AS_IDENTITY
     initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_CONSTANT
