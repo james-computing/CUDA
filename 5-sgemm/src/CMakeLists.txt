@@ -5,6 +5,7 @@ project(CUDAProgramming LANGUAGES CXX CUDA)
 target_sources(core_lib
     PRIVATE
         initMatrices.cu
+        print.cu
 )
 
 add_subdirectory(kernels)
@@ -12,7 +13,6 @@ add_subdirectory(kernels)
 target_sources(app
     PRIVATE
         main.cu
-        print.cu
         launchSGEMMCublas.cu
         launchSGEMMKernel.cu
 )

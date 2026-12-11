@@ -90,7 +90,7 @@ void launchSGEMMKernel(
 
 #if PRINT_RESULTS == true
     std::cout << "Last result" << std::endl;
-    printResult(m, n, h_C);
+    printHostMatrix(m, n, h_C);
 #endif
 
     // compare with reference result from cublas
