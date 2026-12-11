@@ -4,7 +4,7 @@
 // The functions which need to first initialize a host matrix and then copy to the device will
 // initialize all matrices at once. This is because the C matrix already has a host matrix h_C,
 // which can be used instead of creating another host matrix. For A and B, which don't have
-// a host matrix in the main code, we'll alloc host matrices for initialization and free them
+// host matrices in the main code, we'll alloc host matrices for initialization and free them
 // right after.
 
 void initMatrixRandomly(
