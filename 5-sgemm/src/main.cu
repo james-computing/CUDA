@@ -8,8 +8,8 @@
 // How to initialize the matrices A, B and C.
 #define INIT_RANDOMLY 0
 #define INIT_AS_ZERO 1
-#define INIT_AS_IDENTITY 2
-#define INIT_AS_CONSTANT 3
+#define INIT_AS_CONSTANT 2
+#define INIT_AS_IDENTITY 3
 #define INIT_AS_INCREASING_DIAGONAL 4
 #define INIT_AS_LEXICOGRAPHIC_SEQUENCE 5
 // Choose the init mode
@@ -62,12 +62,12 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
     initMatrixAsZero(m, k, d_A);
     initMatrixAsZero(k, n, d_B);
     initMatrixAsZero(m, n, d_C_initial);
-#elif INIT_MODE == INIT_AS_IDENTITY
-    initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_CONSTANT
     initMatrixAsConstant(m, k, d_A);
     initMatrixAsConstant(k, n, d_B);
     initMatrixAsConstant(m, n, d_C_initial);
+#elif INIT_MODE == INIT_AS_IDENTITY
+    initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
     initMatricesAsIncreasingDiagonal(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_LEXICOGRAPHIC_SEQUENCE

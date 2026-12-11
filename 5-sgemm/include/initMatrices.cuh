@@ -12,6 +12,12 @@ void initMatrixAsZero(
     float * const d_M
 );
 
+void initMatrixAsConstant(
+    uint const rows,
+    uint const cols,
+    float * const d_M
+);
+
 void initMatricesAsIdentity(
     uint const m,
     uint const n,
@@ -20,12 +26,6 @@ void initMatricesAsIdentity(
     float * const d_B,
     float * const h_C,
     float * const d_C_initial
-);
-
-void initMatrixAsConstant(
-    uint const rows,
-    uint const cols,
-    float * const d_M
 );
 
 void initMatricesAsIncreasingDiagonal(

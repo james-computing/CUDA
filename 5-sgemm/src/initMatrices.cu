@@ -43,6 +43,20 @@ void initMatrixAsZero(
     }
 }
 
+void initMatrixAsConstant(
+    uint const rows,
+    uint const cols,
+    float * const d_M
+) {
+    int constexpr constant {63}; // cudaMemset doesn't work with float
+    size_t const size_M {rows * cols * sizeof(float)};
+    cudaError_t cuda_error;
+    cuda_error = cudaMemset(d_M, constant, size_M);
+    if (cuda_error != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(cuda_error));
+    }
+}
+
 void initMatricesAsIdentity(
     uint const m,
     uint const n,
@@ -114,20 +128,6 @@ void initMatricesAsIdentity(
     h_A = nullptr;
     delete[] h_B;
     h_B = nullptr;
-}
-
-void initMatrixAsConstant(
-    uint const rows,
-    uint const cols,
-    float * const d_M
-) {
-    int constexpr constant {63}; // cudaMemset doesn't work with float
-    size_t const size_M {rows * cols * sizeof(float)};
-    cudaError_t cuda_error;
-    cuda_error = cudaMemset(d_M, constant, size_M);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
 }
 
 void initMatricesAsIncreasingDiagonal(
