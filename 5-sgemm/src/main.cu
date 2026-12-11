@@ -5,6 +5,16 @@
 #include "../include/launchSGEMMCublas.cuh"
 #include "../include/launchSGEMMKernel.cuh"
 
+// How to initialize the matrices A, B and C.
+#define INIT_RANDOMLY 0
+#define INIT_AS_ZERO 1
+#define INIT_AS_IDENTITY 2
+#define INIT_AS_CONSTANT 3
+#define INIT_AS_INCREASING_DIAGONAL 4
+#define INIT_AS_LEXICOGRAPHIC_SEQUENCE 5
+// Choose the init mode
+#define INIT_MODE INIT_RANDOMLY
+
 void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbers) {
     float constexpr alpha {1};
     float constexpr beta {0};
