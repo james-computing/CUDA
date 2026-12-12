@@ -10,6 +10,9 @@ set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 set(CMAKE_CUDA_ARCHITECTURES "75") # 75 = Turing
 set(CMAKE_CUDA_SEPARABLE_COMPILATION ON)
 
+# To enable __host__ and __device__ decoration for lambda functions in .cu files
+set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
+
 # If using cpp file instead of cu file
 #find_package(CUDAToolkit REQUIRED)
 

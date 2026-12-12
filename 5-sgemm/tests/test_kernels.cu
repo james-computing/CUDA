@@ -1,9 +1,9 @@
 #include "params_kernel.hpp"
 
 #include <gtest/gtest.h>
-#include <cublas_v2.h>
 #include <tuple>
 #include "../include/initMatrices.cuh"
+#include <thrust/transform_reduce.h>
 
 class kernelTest : public testing::TestWithParam<KernelTestParams> {};
 
@@ -17,8 +17,6 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
 
     float constexpr alpha {0};
     float constexpr beta {0};
-
-    size_t const size_C {m * n * sizeof(float)};
 
     // Create device arrays
     thrust::device_vector<float> d_A(m * k);
@@ -36,55 +34,21 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
         throw std::runtime_error(cudaGetErrorString(lastError));
     }
 
-    cublasHandle_t cublasHandle;
-    cublasStatus_t cublasStatus;
-    cublasStatus = cublasCreate(&cublasHandle);
-    if (cublasStatus != CUBLAS_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to create cublas handle");
-    }
-
-    // Use cublas to get the index of C with the max abolute value.
-    // I'll use cublasIsamax.
-    // From CUDA Toolkit documentation:
-    // This function finds the (smallest) index of the element of the maximum magnitude.
-    int const numberOfElements {static_cast<int>(m * n)}; // number of elements, not size in bytes!
-    int constexpr incx {1};
-    int indexForMaxAbsoluteValue {-1};
-    cublasIsamax(
-        cublasHandle,
-        numberOfElements,
-        thrust::raw_pointer_cast(d_C.data()),
-        incx,
-        &indexForMaxAbsoluteValue
-    );
-    // cublasIsamax is 1-based, so subtract 1 to get a 0-based value.
-    --indexForMaxAbsoluteValue;
-
-    // The index should be >= 0
-    ASSERT_GE(indexForMaxAbsoluteValue, 0);
-    // The index should also be bounded by the array size, that is, index < size_C.
-    ASSERT_LT(indexForMaxAbsoluteValue, size_C);
-
-    // Get the max absolute value corresponding to the index obtained.
-    // The value is in device memory, so we need to copy from device to host.
-    float maxAbsoluteValue {-1.0};
-    float const * const maxAbsoluteValueDevicePtr {thrust::raw_pointer_cast(d_C.data()) + indexForMaxAbsoluteValue};
-    cudaError_t cuda_error {
-        cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost)
+    float const maxAbsoluteValue {
+        thrust::transform_reduce(
+            d_C.begin(),
+            d_C.end(),
+            // lambda function which computes the maximum
+            [] __device__ (float x) -> float {
+                return fabs(x);
+            },
+            -1.0f, // some negative number, so any maximum evaluation should replace it by a non-negative value
+            thrust::maximum<float>()
+        )
     };
-    if (cuda_error != cudaSuccess) {
-        std::cerr << "Failed from device to host" << std::endl;
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
 
     // Check that the max value of C is 0.
     EXPECT_EQ(maxAbsoluteValue, 0.0);
-
-    // Cleanup
-    cublasStatus = cublasDestroy(cublasHandle);
-    if (cublasStatus != CUBLAS_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to destroy cublas handle");
-    }
 }
 
 INSTANTIATE_TEST_SUITE_P(
