@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 #include <tuple>
 #include "../include/initMatrices.cuh"
-#include <thrust/transform_reduce.h>
+#include "maxAbsoluteValue.cuh"
 
 class kernelTest : public testing::TestWithParam<KernelTestParams> {};
 
@@ -34,21 +34,10 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
         throw std::runtime_error(cudaGetErrorString(lastError));
     }
 
-    float const maxAbsoluteValue {
-        thrust::transform_reduce(
-            d_C.begin(),
-            d_C.end(),
-            // lambda function which computes the maximum
-            [] __device__ (float x) -> float {
-                return fabs(x);
-            },
-            -1.0f, // some negative number, so any maximum evaluation should replace it by a non-negative value
-            thrust::maximum<float>()
-        )
-    };
+    float const maxAbsValue {maxAbsoluteValue(d_C)};
 
     // Check that the max value of C is 0.
-    EXPECT_EQ(maxAbsoluteValue, 0.0);
+    EXPECT_EQ(maxAbsValue, 0.0);
 }
 
 INSTANTIATE_TEST_SUITE_P(
