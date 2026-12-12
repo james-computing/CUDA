@@ -10,6 +10,15 @@
 // Other functions initialize a host matrix and then copy to the device.
 // Since the C matrix already has a host matrix h_C, this is used instead of allocing more memory.
 
+enum class initMatrixModes {
+    zero,
+    constant,
+    random,
+    identity,
+    increasingDiagonal,
+    lexicographicSequence,
+};
+
 void initMatrixAsZero(thrust::device_vector<float> & d_M);
 
 void initMatrixAsConstant(thrust::device_vector<float> & d_M);
@@ -51,4 +60,15 @@ void initMatricesAsLexicographicSequence(
     thrust::device_vector<float> & d_B,
     thrust::host_vector<float> & h_C,
     thrust::device_vector<float> & d_C_initial
+);
+
+void initMatrices(
+    uint const m,
+    uint const n,
+    uint const k,
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::host_vector<float> & h_C,
+    thrust::device_vector<float> & d_C_initial,
+    initMatrixModes const mode
 );

@@ -8,16 +8,6 @@
 #include <thrust/host_vector.h>
 #include <thrust/device_vector.h>
 
-// How to initialize the matrices A, B and C.
-#define INIT_RANDOMLY 0
-#define INIT_AS_ZERO 1
-#define INIT_AS_CONSTANT 2
-#define INIT_AS_IDENTITY 3
-#define INIT_AS_INCREASING_DIAGONAL 4
-#define INIT_AS_LEXICOGRAPHIC_SEQUENCE 5
-// Choose the init mode
-#define INIT_MODE INIT_RANDOMLY
-
 void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbers) {
     float constexpr alpha {1};
     float constexpr beta {0};
@@ -35,25 +25,7 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
     thrust::device_vector<float> d_C(m * n);
     thrust::device_vector<float> d_C_initial(m * n);
 
-#if INIT_MODE == INIT_AS_ZERO
-    initMatrixAsZero(d_A);
-    initMatrixAsZero(d_B);
-    initMatrixAsZero(d_C_initial);
-#elif INIT_MODE == INIT_AS_CONSTANT
-    initMatrixAsConstant(d_A);
-    initMatrixAsConstant(d_B);
-    initMatrixAsConstant(d_C_initial);
-#elif INIT_MODE == INIT_RANDOMLY
-    initMatricesRandomly(m, n, k, d_A, d_B, d_C_initial);
-#elif INIT_MODE == INIT_AS_IDENTITY
-    initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
-#elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
-    initMatricesAsIncreasingDiagonal(m, n, k, d_A, d_B, h_C, d_C_initial);
-#elif INIT_MODE == INIT_AS_LEXICOGRAPHIC_SEQUENCE
-    initMatricesAsLexicographicSequence(m, n, k, d_A, d_B, h_C, d_C_initial);
-#else
-    throw std::runtime_error("Unset init mode");
-#endif
+    initMatrices(m, n, k, d_A, d_B, h_C, d_C_initial, initMatrixModes::random);
 
     //printInput(m, n, k, alpha, beta, d_A, d_B, d_C_initial);
 

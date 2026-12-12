@@ -202,3 +202,41 @@ void initMatricesAsLexicographicSequence(
     d_B = h_B;
     d_C_initial = h_C;
 }
+
+void initMatrices(
+    uint const m,
+    uint const n,
+    uint const k,
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::host_vector<float> & h_C,
+    thrust::device_vector<float> & d_C_initial,
+    initMatrixModes const mode
+) {
+    switch(mode) {
+        case initMatrixModes::zero:
+            initMatrixAsZero(d_A);
+            initMatrixAsZero(d_B);
+            initMatrixAsZero(d_C_initial);
+            break;
+        case initMatrixModes::constant:
+            initMatrixAsConstant(d_A);
+            initMatrixAsConstant(d_B);
+            initMatrixAsConstant(d_C_initial);
+            break;
+        case initMatrixModes::random:
+            initMatricesRandomly(m, n, k, d_A, d_B, d_C_initial);
+            break;
+        case initMatrixModes::identity:
+            initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
+            break;
+        case initMatrixModes::increasingDiagonal:
+            initMatricesAsIncreasingDiagonal(m, n, k, d_A, d_B, h_C, d_C_initial);
+            break;
+        case initMatrixModes::lexicographicSequence:
+            initMatricesAsLexicographicSequence(m, n, k, d_A, d_B, h_C, d_C_initial);
+            break;
+        default:
+            throw std::runtime_error("Init matrix mode not implemented in initMatrices.");
+    }
+}
