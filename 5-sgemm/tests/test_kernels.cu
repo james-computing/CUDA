@@ -29,6 +29,8 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     initMatrixAsZero(d_C);
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
+    
+    cudaDeviceSynchronize();
 
     float const maxAbsValue {maxAbsoluteValue(d_C)};
 
@@ -57,6 +59,8 @@ TEST_P(kernelTest, AlphaBetaBothZeroGivesZero) {
     initMatrixAsConstant(d_C);
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
+
+    cudaDeviceSynchronize();
 
     float const maxAbsValue {maxAbsoluteValue(d_C)};
 
@@ -87,6 +91,8 @@ TEST_P(kernelTest, AlphaZeroBetaOneThenCOutputEqualsCInput) {
     d_C_input_copy = d_C;
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
+
+    cudaDeviceSynchronize();
 
     bool const same {thrust::equal(d_C.begin(), d_C.end(), d_C_input_copy.begin())};
 
