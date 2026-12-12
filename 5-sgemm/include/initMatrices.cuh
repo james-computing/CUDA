@@ -3,22 +3,25 @@
 #include <thrust/host_vector.h>
 #include <thrust/device_vector.h>
 
-// The functions which initialize a single matrix do it using device functions.
-// The functions which need to first initialize a host matrix and then copy to the device will
-// initialize all matrices at once. This is because the C matrix already has a host matrix h_C,
-// which can be used instead of creating another host matrix. For A and B, which don't have
-// host matrices in the main code, we'll alloc host matrices for initialization and free them
-// right after.
-
-void initMatrixRandomly(
-    uint const rows,
-    uint const cols,
-    thrust::device_vector<float> & d_M
-);
+// Some functions initialize a single matrix, while others initialize all of them at once.
+// The reason for this is to reuse resources instead of creating them again.
+// For example, initMatricesRandomly needs to initialize cuRAND. It is better to do it a single time
+// and then feed all matrices with random numbers at once.
+// Other functions initialize a host matrix and then copy to the device.
+// Since the C matrix already has a host matrix h_C, this is used instead of allocing more memory.
 
 void initMatrixAsZero(thrust::device_vector<float> & d_M);
 
 void initMatrixAsConstant(thrust::device_vector<float> & d_M);
+
+void initMatricesRandomly(
+    uint const m,
+    uint const n,
+    uint const k,
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::device_vector<float> & d_C_initial
+);
 
 void initMatricesAsIdentity(
     uint const m,

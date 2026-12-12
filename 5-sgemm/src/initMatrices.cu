@@ -3,11 +3,23 @@
 #include <iostream>
 #include <curand.h> // random numbers on the GPU with CUDA
 
-void initMatrixRandomly(
-    uint const rows,
-    uint const cols,
-    thrust::device_vector<float> & d_M
-) {
+void initMatrixAsZero(thrust::device_vector<float> & d_M) {
+    thrust::fill(d_M.begin(), d_M.end(), 0.0);
+}
+
+void initMatrixAsConstant(thrust::device_vector<float> & d_M) {
+    float constexpr c {1.0};
+    thrust::fill(d_M.begin(), d_M.end(), c);
+}
+
+void initMatricesRandomly(
+    uint const m,
+    uint const n,
+    uint const k,
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::device_vector<float> & d_C_initial
+ ) {
     // Initialize the matrix randomly on the GPU
     curandGenerator_t curandGenerator;
     curandStatus_t curand_status; // use underscore, because curandStatus already exists and is an enum
@@ -21,22 +33,21 @@ void initMatrixRandomly(
         throw std::runtime_error("Failed to set CUDA random number generator seed");
     }
 
-    curand_status = curandGenerateUniform(curandGenerator, thrust::raw_pointer_cast(d_M.data()), rows * cols);
+    curand_status = curandGenerateUniform(curandGenerator, thrust::raw_pointer_cast(d_A.data()), m * k);
     if (curand_status != CURAND_STATUS_SUCCESS) {
-        throw std::runtime_error("Failed to initialize device matrix with random numbers using curand");
+        throw std::runtime_error("Failed to initialize d_A with random numbers using curand.");
+    }
+    curand_status = curandGenerateUniform(curandGenerator, thrust::raw_pointer_cast(d_B.data()), k * n);
+    if (curand_status != CURAND_STATUS_SUCCESS) {
+        throw std::runtime_error("Failed to initialize d_A with random numbers using curand.");
+    }
+    curand_status = curandGenerateUniform(curandGenerator, thrust::raw_pointer_cast(d_C_initial.data()), m * n);
+    if (curand_status != CURAND_STATUS_SUCCESS) {
+        throw std::runtime_error("Failed to initialize d_A with random numbers using curand.");
     }
 
     // Cleanup
     curandDestroyGenerator(curandGenerator);
-}
-
-void initMatrixAsZero(thrust::device_vector<float> & d_M) {
-    thrust::fill(d_M.begin(), d_M.end(), 0.0);
-}
-
-void initMatrixAsConstant(thrust::device_vector<float> & d_M) {
-    float constexpr c {1.0};
-    thrust::fill(d_M.begin(), d_M.end(), c);
 }
 
 void initMatricesAsIdentity(

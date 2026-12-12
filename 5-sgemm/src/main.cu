@@ -35,11 +35,7 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
     thrust::device_vector<float> d_C(m * n);
     thrust::device_vector<float> d_C_initial(m * n);
 
-#if INIT_MODE == INIT_RANDOMLY
-    initMatrixRandomly(m, k, d_A);
-    initMatrixRandomly(k, n, d_B);
-    initMatrixRandomly(m, n, d_C_initial);
-#elif INIT_MODE == INIT_AS_ZERO
+#if INIT_MODE == INIT_AS_ZERO
     initMatrixAsZero(d_A);
     initMatrixAsZero(d_B);
     initMatrixAsZero(d_C_initial);
@@ -47,6 +43,8 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
     initMatrixAsConstant(d_A);
     initMatrixAsConstant(d_B);
     initMatrixAsConstant(d_C_initial);
+#elif INIT_MODE == INIT_RANDOMLY
+    initMatricesRandomly(m, n, k, d_A, d_B, d_C_initial);
 #elif INIT_MODE == INIT_AS_IDENTITY
     initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
