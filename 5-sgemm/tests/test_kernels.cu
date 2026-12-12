@@ -29,11 +29,6 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
 
-    cudaError_t lastError {cudaGetLastError()};
-    if (lastError != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(lastError));
-    }
-
     float const maxAbsValue {maxAbsoluteValue(d_C)};
 
     // Check that the max value of C is 0.
@@ -61,11 +56,6 @@ TEST_P(kernelTest, AlphaBetaBothZeroGivesZero) {
     initMatrixAsConstant(d_C);
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
-
-    cudaError_t lastError {cudaGetLastError()};
-    if (lastError != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(lastError));
-    }
 
     float const maxAbsValue {maxAbsoluteValue(d_C)};
 

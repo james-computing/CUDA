@@ -74,10 +74,6 @@ void launchSGEMMKernel(
         default:
             throw std::runtime_error("Unknown kernel");
     }
-    cudaError_t lastError {cudaGetLastError()};
-    if (lastError != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(lastError));
-    }
 
     // Copy the result form device to host
     h_C = d_C;

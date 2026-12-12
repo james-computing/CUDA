@@ -88,4 +88,9 @@ void launchKernel2(
         beta,
         thrust::raw_pointer_cast(d_C.data())
     );
+    
+    cudaError_t lastError {cudaGetLastError()};
+    if (lastError != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(lastError));
+    }
 }
