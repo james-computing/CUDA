@@ -1,14 +1,17 @@
 #pragma once
 
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+
 void launchSGEMMCublas(
     uint const m,
     uint const n,
     uint const k,
     float const alpha,
-    float const * const d_A, // device array A
-    float const * const d_B, // device array B
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
     float const beta,
-    float const * const d_C_initial, // device array to initialize d_C
-    float * const d_C, // device array C
-    float * const h_C // host array to store d_C
+    thrust::device_vector<float> const & d_C_initial, // device vector to initialize d_C
+    thrust::device_vector<float> & d_C,
+    thrust::host_vector<float> & h_C // host vector to store d_C copy
 );

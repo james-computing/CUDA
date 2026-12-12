@@ -21,10 +21,10 @@ using launchKernel_t = std::function<
         uint const,
         uint const,
         float const,
-        float const * const,
-        float const * const,
+        thrust::device_vector<float> const &,
+        thrust::device_vector<float> const &,
         float const,
-        float * const
+        thrust::device_vector<float> &
     )
 >;
 

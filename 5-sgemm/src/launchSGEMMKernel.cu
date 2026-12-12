@@ -12,34 +12,32 @@
 #include "../include/kernels/kernel10.cuh"
 
 #include <iostream>
+#include "../include/print.cuh"
 
 void launchSGEMMKernel(
     uint const m,
     uint const n,
     uint const k,
     float const alpha,
-    float const * const d_A, // device array A
-    float const * const d_B, // device array B
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
     float const beta,
-    float const * const d_C_initial, // device array to initialize d_C
-    float * const d_C, // device array C 
-    float * const h_C, // host array to store d_C
+    thrust::device_vector<float> const & d_C_initial, // device vector to initialize d_C
+    thrust::device_vector<float> & d_C, // device vector C 
+    thrust::host_vector<float> & h_C, // host vector to store copy of d_C
 #if COMPARE_OUTPUT_TO_CUBLAS == true
-    float const * const h_C_reference,
+    thrust::host_vector<float> const & h_C_reference,
 #endif
     uint const kernelNumber
 ) {
     std::cout << "\nkernel" << kernelNumber << std::endl;
-
-    cudaError_t cuda_error;
 
     #if COMPARE_OUTPUT_TO_CUBLAS == true
     float constexpr tolerance {1e-2};
     #endif
 
     // d_C is initialized by copying d_C_initial
-    size_t const size_C {m * n * sizeof(float)};
-    cudaMemcpy(d_C, d_C_initial, size_C, cudaMemcpyDeviceToDevice);
+    d_C = d_C_initial;
 
     // Warm up before measuring time
     switch(kernelNumber) {
@@ -82,11 +80,7 @@ void launchSGEMMKernel(
     }
 
     // Copy the result form device to host
-    cuda_error = cudaMemcpy(h_C, d_C, size_C, cudaMemcpyDeviceToHost);
-    if (cuda_error != cudaSuccess) {
-        std::cerr << "Failed to copy C from device to host" << std::endl;
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
+    h_C = d_C;
 
 #if PRINT_RESULTS == true
     std::cout << "Last result" << std::endl;

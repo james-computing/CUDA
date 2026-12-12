@@ -1,6 +1,11 @@
 #pragma once
 
-void printHostMatrix(uint const rows, uint const cols, float const * const h_M);
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+
+#define PRINT_RESULTS false
+
+void printHostMatrix(uint const rows, uint const cols, thrust::host_vector<float> const & h_M);
 
 void printInput(
     uint const m,
@@ -8,7 +13,7 @@ void printInput(
     uint const k,
     float const alpha,
     float const beta,
-    float const * const d_A,
-    float const * const d_B,
-    float const * const d_C_initial
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
+    thrust::device_vector<float> const & d_C_initial
 );

@@ -1,22 +1,24 @@
 #pragma once
 
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+
 // For debugging
 #define COMPARE_OUTPUT_TO_CUBLAS true
-#define PRINT_RESULTS false
 
 void launchSGEMMKernel(
     uint const m,
     uint const n,
     uint const k,
     float const alpha,
-    float const * const d_A, // device array A
-    float const * const d_B, // device array B
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
     float const beta,
-    float const * const d_C_initial, // device array to initialize d_C
-    float * const d_C, // device array C 
-    float * const h_C, // host array to store d_C
+    thrust::device_vector<float> const & d_C_initial, // device vector to initialize d_C
+    thrust::device_vector<float> & d_C, // device vector C 
+    thrust::host_vector<float> & h_C, // host vector to store copy of d_C
 #if COMPARE_OUTPUT_TO_CUBLAS == true
-    float const * const h_C_reference,
+    thrust::host_vector<float> const & h_C_reference,
 #endif
     uint const kernelNumber
 );

@@ -18,28 +18,16 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     float constexpr alpha {0};
     float constexpr beta {0};
 
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
     size_t const size_C {m * n * sizeof(float)};
 
     // Create device arrays
-    float * d_A;
-    float * d_B;
-    float * d_C;
-    cudaError_t cuda_error; // use underscore, because cudaError already exists and is an enum
-    cuda_error = cudaMalloc(&d_A, size_A);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_A");
-    cuda_error = cudaMalloc(&d_B, size_B);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_B");
-    cuda_error = cudaMalloc(&d_C, size_C);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_C");
+    thrust::device_vector<float> d_A(m * k);
+    thrust::device_vector<float> d_B(k * n);
+    thrust::device_vector<float> d_C(m * n);
 
-    initMatrixAsZero(m, k, d_A);
-    initMatrixAsZero(k, n, d_B);
-    initMatrixAsZero(m, n, d_C);
+    initMatrixAsZero(d_A);
+    initMatrixAsZero(d_B);
+    initMatrixAsZero(d_C);
 
     launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
 
@@ -62,7 +50,13 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     int const numberOfElements {static_cast<int>(m * n)}; // number of elements, not size in bytes!
     int constexpr incx {1};
     int indexForMaxAbsoluteValue {-1};
-    cublasIsamax(cublasHandle, numberOfElements, d_C, incx, &indexForMaxAbsoluteValue);
+    cublasIsamax(
+        cublasHandle,
+        numberOfElements,
+        thrust::raw_pointer_cast(d_C.data()),
+        incx,
+        &indexForMaxAbsoluteValue
+    );
     // cublasIsamax is 1-based, so subtract 1 to get a 0-based value.
     --indexForMaxAbsoluteValue;
 
@@ -74,8 +68,10 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     // Get the max absolute value corresponding to the index obtained.
     // The value is in device memory, so we need to copy from device to host.
     float maxAbsoluteValue {-1.0};
-    float const * const maxAbsoluteValueDevicePtr {d_C + indexForMaxAbsoluteValue};
-    cuda_error = cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost);
+    float const * const maxAbsoluteValueDevicePtr {thrust::raw_pointer_cast(d_C.data()) + indexForMaxAbsoluteValue};
+    cudaError_t cuda_error {
+        cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost)
+    };
     if (cuda_error != cudaSuccess) {
         std::cerr << "Failed from device to host" << std::endl;
         throw std::runtime_error(cudaGetErrorString(cuda_error));
@@ -89,13 +85,6 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     if (cublasStatus != CUBLAS_STATUS_SUCCESS) {
         throw std::runtime_error("Failed to destroy cublas handle");
     }
-
-    cudaFree(d_A);
-    d_A = nullptr;
-    cudaFree(d_B);
-    d_B = nullptr;
-    cudaFree(d_C);
-    d_C = nullptr;
 }
 
 INSTANTIATE_TEST_SUITE_P(

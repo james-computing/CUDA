@@ -5,6 +5,9 @@
 #include "../include/launchSGEMMCublas.cuh"
 #include "../include/launchSGEMMKernel.cuh"
 
+#include <thrust/host_vector.h>
+#include <thrust/device_vector.h>
+
 // How to initialize the matrices A, B and C.
 #define INIT_RANDOMLY 0
 #define INIT_AS_ZERO 1
@@ -22,50 +25,28 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
     // Matrices A and B won't be changed by the kernels, but C will.
     // Since C is both input and output, make one more matrix to keep the
     // initial values.
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
 
-    float * h_C = new float[m * n];
-    if (h_C == nullptr)
-        throw std::runtime_error("Failed to alloc h_C");
-    // Make yet another array to store the result computed with cublas.
-    // This will be used as the reference value.
-    float * h_C_reference = new float[m * n];
-    if (h_C_reference == nullptr)
-        throw std::runtime_error("Failed to alloc h_C_reference");
+    thrust::host_vector<float> h_C(m * n);
+    thrust::host_vector<float> h_C_reference(m * n);
 
     // Create device arrays
-    float * d_A;
-    float * d_B;
-    float * d_C;
-    float * d_C_initial; // to hold the initial values of C, since C is both input and output of the kernels.
-    cudaError_t cuda_error; // use underscore, because cudaError already exists and is an enum
-    cuda_error = cudaMalloc(&d_A, size_A);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_A");
-    cuda_error = cudaMalloc(&d_B, size_B);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_B");
-    cuda_error = cudaMalloc(&d_C, size_C);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_C");
-    cuda_error = cudaMalloc(&d_C_initial, size_C);
-    if (cuda_error != cudaSuccess)
-        throw std::runtime_error("Failed to alloc d_C_initial");
+    thrust::device_vector<float> d_A(m * k);
+    thrust::device_vector<float> d_B(k * n);
+    thrust::device_vector<float> d_C(m * n);
+    thrust::device_vector<float> d_C_initial(m * n);
 
 #if INIT_MODE == INIT_RANDOMLY
     initMatrixRandomly(m, k, d_A);
     initMatrixRandomly(k, n, d_B);
     initMatrixRandomly(m, n, d_C_initial);
 #elif INIT_MODE == INIT_AS_ZERO
-    initMatrixAsZero(m, k, d_A);
-    initMatrixAsZero(k, n, d_B);
-    initMatrixAsZero(m, n, d_C_initial);
+    initMatrixAsZero(d_A);
+    initMatrixAsZero(d_B);
+    initMatrixAsZero(d_C_initial);
 #elif INIT_MODE == INIT_AS_CONSTANT
-    initMatrixAsConstant(m, k, d_A);
-    initMatrixAsConstant(k, n, d_B);
-    initMatrixAsConstant(m, n, d_C_initial);
+    initMatrixAsConstant(d_A);
+    initMatrixAsConstant(d_B);
+    initMatrixAsConstant(d_C_initial);
 #elif INIT_MODE == INIT_AS_IDENTITY
     initMatricesAsIdentity(m, n, k, d_A, d_B, h_C, d_C_initial);
 #elif INIT_MODE == INIT_AS_INCREASING_DIAGONAL
@@ -78,7 +59,18 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
 
     //printInput(m, n, k, alpha, beta, d_A, d_B, d_C_initial);
 
-    launchSGEMMCublas(m, n, k, alpha, d_A, d_B, beta, d_C_initial, d_C, h_C_reference);
+    launchSGEMMCublas(
+        m,
+        n,
+        k,
+        alpha,
+        d_A,
+        d_B,
+        beta,
+        d_C_initial,
+        d_C,
+        h_C_reference
+    );
 
     for (uint const kernelNumber : kernelNumbers) {
         launchSGEMMKernel(
@@ -98,21 +90,6 @@ void run(uint const m, uint const n, uint const k, std::vector<uint> kernelNumbe
             kernelNumber
         );
     }
-
-    // Cleanup
-    delete[] h_C;
-    h_C = nullptr;
-    delete[] h_C_reference;
-    h_C_reference = nullptr;
-
-    cudaFree(d_A);
-    d_A = nullptr;
-    cudaFree(d_B);
-    d_B = nullptr;
-    cudaFree(d_C);
-    d_C = nullptr;
-    cudaFree(d_C_initial);
-    d_C_initial = nullptr;
 }
 
 int main() {

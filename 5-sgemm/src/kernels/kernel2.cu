@@ -71,12 +71,21 @@ void launchKernel2(
     uint const n,
     uint const k,
     float const alpha,
-    float const * const d_A,
-    float const * const d_B,
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
     float const beta,
-    float * const d_C
+    thrust::device_vector<float> & d_C
 ) {
     dim3 const gridDim = gridDimKernel2(m, n);
     dim3 constexpr blockDim = blockDimKernel2();
-    kernel2<<<gridDim,blockDim>>>(m, n, k, alpha, d_A, d_B, beta, d_C);
+    kernel2<<<gridDim,blockDim>>>(
+        m,
+        n,
+        k,
+        alpha,
+        thrust::raw_pointer_cast(d_A.data()),
+        thrust::raw_pointer_cast(d_B.data()),
+        beta,
+        thrust::raw_pointer_cast(d_C.data())
+    );
 }

@@ -6,7 +6,7 @@
 void initMatrixRandomly(
     uint const rows,
     uint const cols,
-    float * const d_M
+    thrust::device_vector<float> & d_M
 ) {
     // Initialize the matrix randomly on the GPU
     curandGenerator_t curandGenerator;
@@ -21,7 +21,7 @@ void initMatrixRandomly(
         throw std::runtime_error("Failed to set CUDA random number generator seed");
     }
 
-    curand_status = curandGenerateUniform(curandGenerator, d_M, rows * cols);
+    curand_status = curandGenerateUniform(curandGenerator, thrust::raw_pointer_cast(d_M.data()), rows * cols);
     if (curand_status != CURAND_STATUS_SUCCESS) {
         throw std::runtime_error("Failed to initialize device matrix with random numbers using curand");
     }
@@ -30,44 +30,26 @@ void initMatrixRandomly(
     curandDestroyGenerator(curandGenerator);
 }
 
-void initMatrixAsZero(
-    uint const rows,
-    uint const cols,
-    float * const d_M
-) {
-    size_t const size_M {rows * cols * sizeof(float)};
-    cudaError_t cuda_error;
-    cuda_error = cudaMemset(d_M, 0, size_M);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
+void initMatrixAsZero(thrust::device_vector<float> & d_M) {
+    thrust::fill(d_M.begin(), d_M.end(), 0.0);
 }
 
-void initMatrixAsConstant(
-    uint const rows,
-    uint const cols,
-    float * const d_M
-) {
-    int constexpr constant {63}; // cudaMemset doesn't work with float
-    size_t const size_M {rows * cols * sizeof(float)};
-    cudaError_t cuda_error;
-    cuda_error = cudaMemset(d_M, constant, size_M);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
+void initMatrixAsConstant(thrust::device_vector<float> & d_M) {
+    float constexpr c {1.0};
+    thrust::fill(d_M.begin(), d_M.end(), c);
 }
 
 void initMatricesAsIdentity(
     uint const m,
     uint const n,
     uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const h_C,
-    float * const d_C_initial
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::host_vector<float> & h_C,
+    thrust::device_vector<float> & d_C_initial
 ) {
-    float * h_A {new float[m * k]};
-    float * h_B {new float[k * n]};
+    thrust::host_vector<float> h_A(m * k);
+    thrust::host_vector<float> h_B(k * n);
 
     uint index {0};
     for (uint j {0}; j < k; ++j) {
@@ -105,42 +87,22 @@ void initMatricesAsIdentity(
         }
     }
 
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
-
-    cudaError_t cuda_error;
-    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-
-    // Cleanup
-    delete[] h_A;
-    h_A = nullptr;
-    delete[] h_B;
-    h_B = nullptr;
+    d_A = h_A;
+    d_B = h_B;
+    d_C_initial = h_C;
 }
 
 void initMatricesAsIncreasingDiagonal(
     uint const m,
     uint const n,
     uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const h_C,
-    float * const d_C_initial
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::host_vector<float> & h_C,
+    thrust::device_vector<float> & d_C_initial
 ) {
-    float * h_A {new float[m * k]};
-    float * h_B {new float[k * n]};
+    thrust::host_vector<float> h_A(m * k);
+    thrust::host_vector<float> h_B(k * n);
 
     uint index {0};
     uint diagonalValue {1};
@@ -184,42 +146,22 @@ void initMatricesAsIncreasingDiagonal(
         }
     }
 
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
-
-    cudaError_t cuda_error;
-    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-
-    // Cleanup
-    delete[] h_A;
-    h_A = nullptr;
-    delete[] h_B;
-    h_B = nullptr;
+    d_A = h_A;
+    d_B = h_B;
+    d_C_initial = h_C;
 }
 
 void initMatricesAsLexicographicSequence(
     uint const m,
     uint const n,
     uint const k,
-    float * const d_A,
-    float * const d_B,
-    float * const h_C,
-    float * const d_C_initial
+    thrust::device_vector<float> & d_A,
+    thrust::device_vector<float> & d_B,
+    thrust::host_vector<float> & h_C,
+    thrust::device_vector<float> & d_C_initial
 ) {
-    float * h_A {new float[m * k]};
-    float * h_B {new float[k * n]};
+    thrust::host_vector<float> h_A(m * k);
+    thrust::host_vector<float> h_B(k * n);
 
     // Matrices are column major, so A is initialized as
     // 1            height + 1      ...
@@ -245,27 +187,7 @@ void initMatricesAsLexicographicSequence(
         ++value;
     }
 
-    size_t const size_A {m * k * sizeof(float)};
-    size_t const size_B {k * n * sizeof(float)};
-    size_t const size_C {m * n * sizeof(float)};
-
-    cudaError_t cuda_error;
-    cuda_error = cudaMemcpy(d_A, h_A, size_A, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_B, h_B, size_B, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-    cuda_error = cudaMemcpy(d_C_initial, h_C, size_C, cudaMemcpyHostToDevice);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
-
-    // Cleanup
-    delete[] h_A;
-    h_A = nullptr;
-    delete[] h_B;
-    h_B = nullptr;
+    d_A = h_A;
+    d_B = h_B;
+    d_C_initial = h_C;
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <thrust/device_vector.h>
+
 // Each kernel computer alpha*A*B + beta*C
 
 // A mxk
@@ -31,8 +33,8 @@ void launchKernel2(
     uint const n,
     uint const k,
     float const alpha,
-    float const * const A,
-    float const * const B,
+    thrust::device_vector<float> const & d_A,
+    thrust::device_vector<float> const & d_B,
     float const beta,
-    float * const C
+    thrust::device_vector<float> & d_C
 );

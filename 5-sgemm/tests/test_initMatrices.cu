@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 #include <cublas_v2.h>
+#include <thrust/device_vector.h>
 #include "params_initMatrix.hpp"
 
 class initMatrixAsZeroTest : public testing::TestWithParam<InitMatrixParams> {};
@@ -12,14 +13,9 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     uint const cols {matrixDims.cols};
     size_t const size_M {rows * cols * sizeof(float)};
 
-    float * d_M;
-    cudaError_t cuda_error;
-    cuda_error = cudaMalloc(&d_M, size_M);
-    if (cuda_error != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(cuda_error));
-    }
+    thrust::device_vector<float> d_M(rows * cols);
 
-    initMatrixAsZero(rows, cols, d_M);
+    initMatrixAsZero(d_M);
 
     cublasHandle_t cublasHandle;
     cublasStatus_t cublasStatus;
@@ -35,7 +31,13 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     int const numberOfElements {static_cast<int>(rows * cols)}; // number of elements, not size in bytes!
     int constexpr incx {1};
     int indexForMaxAbsoluteValue {-1};
-    cublasIsamax(cublasHandle, numberOfElements, d_M, incx, &indexForMaxAbsoluteValue);
+    cublasIsamax(
+        cublasHandle,
+        numberOfElements,
+        thrust::raw_pointer_cast(d_M.data()),
+        incx,
+        &indexForMaxAbsoluteValue
+    );
     // cublasIsamax is 1-based, so subtract 1 to get a 0-based value.
     --indexForMaxAbsoluteValue;
 
@@ -47,8 +49,10 @@ TEST_P(initMatrixAsZeroTest, initializesAsZero) {
     // Get the max absolute value corresponding to the index obtained.
     // The value is in device memory, so we need to copy from device to host.
     float maxAbsoluteValue {-1.0};
-    float const * const maxAbsoluteValueDevicePtr {d_M + indexForMaxAbsoluteValue};
-    cuda_error = cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost);
+    float const * const maxAbsoluteValueDevicePtr {thrust::raw_pointer_cast(d_M.data()) + indexForMaxAbsoluteValue};
+    cudaError_t cuda_error {
+        cudaMemcpy(&maxAbsoluteValue, maxAbsoluteValueDevicePtr, sizeof(float), cudaMemcpyDeviceToHost)
+    };
     if (cuda_error != cudaSuccess) {
         std::cerr << "Failed from device to host" << std::endl;
         throw std::runtime_error(cudaGetErrorString(cuda_error));
