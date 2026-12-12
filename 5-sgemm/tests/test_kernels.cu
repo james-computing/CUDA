@@ -40,6 +40,39 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     EXPECT_EQ(maxAbsValue, 0.0);
 }
 
+TEST_P(kernelTest, AlphaBetaBothZeroGivesZero) {
+    std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
+    launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
+    KernelParams const kernelParams {std::get<1>(param)};
+    uint const m {kernelParams.m};
+    uint const n {kernelParams.n};
+    uint const k {kernelParams.k};
+
+    float constexpr alpha {0};
+    float constexpr beta {0};
+
+    // Create device arrays
+    thrust::device_vector<float> d_A(m * k);
+    thrust::device_vector<float> d_B(k * n);
+    thrust::device_vector<float> d_C(m * n);
+
+    initMatrixAsConstant(d_A);
+    initMatrixAsConstant(d_B);
+    initMatrixAsConstant(d_C);
+
+    launchKernel(m, n, k, alpha, d_A, d_B, beta, d_C);
+
+    cudaError_t lastError {cudaGetLastError()};
+    if (lastError != cudaSuccess) {
+        throw std::runtime_error(cudaGetErrorString(lastError));
+    }
+
+    float const maxAbsValue {maxAbsoluteValue(d_C)};
+
+    // Check that the max value of C is 0.
+    EXPECT_EQ(maxAbsValue, 0.0);
+}
+
 INSTANTIATE_TEST_SUITE_P(
     InstanceName, // lack of better name
     kernelTest,
