@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel1.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -37,7 +37,7 @@ __global__ void kernel1(
 };
 
 dim3 gridDimKernel1(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL1), CEIL_DIV(n, BLOCKSIZE_KERNEL1), 1);
+    return dim3(cuda::ceil_div(m, BLOCKSIZE_KERNEL1), cuda::ceil_div(n, BLOCKSIZE_KERNEL1), 1);
 }
 
 void launchKernel1(

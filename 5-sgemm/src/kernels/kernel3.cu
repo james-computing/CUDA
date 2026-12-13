@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel3.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -93,7 +93,7 @@ __global__ void kernel3(
         float AB_ij {0};
         // For each block multiplication.
         // L is the index for the block.
-        uint const numBlocks {CEIL_DIV(k, BLOCKSIZE_KERNEL3)};
+        uint const numBlocks {cuda::ceil_div(k, BLOCKSIZE_KERNEL3)};
         
         // If k is not a multiple of BLOCKSIZE_KERNEL3, the last inner product will use smaller vectors.
         uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL3}; // size of the smaller vector, if it smaller
@@ -155,7 +155,7 @@ __global__ void kernel3(
 };
 
 dim3 gridDimKernel3(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL3), CEIL_DIV(n, BLOCKSIZE_KERNEL3), 1);
+    return dim3(cuda::ceil_div(m, BLOCKSIZE_KERNEL3), cuda::ceil_div(n, BLOCKSIZE_KERNEL3), 1);
 }
 
 void launchKernel3(

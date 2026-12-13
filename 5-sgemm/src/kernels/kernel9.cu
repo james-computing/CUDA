@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel9.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -104,7 +104,7 @@ __global__ void kernel9(
     // The blocks move in the k dimension of the each matrix, A and B.
     // Since the length of the loaded block in the k dimension is L_KERNEL9,
     // the number of block pairs is:
-    uint const numBlockPairs {CEIL_DIV(k, L_KERNEL9)};
+    uint const numBlockPairs {cuda::ceil_div(k, L_KERNEL9)};
     uint vectorFloat4Size {L_KERNEL9 / 4}; // L_KERNEL9 / 4 or k % (L_KERNEL9 / 4);
     uint const trimmedVectorFloat4Size {k % (L_KERNEL9 / 4)};
     bool const trimVectorFloat4 {trimmedVectorFloat4Size != 0};
@@ -241,7 +241,7 @@ __global__ void kernel9(
 // A thread computes a TX x TY block of C.
 // A thread block computes a BX*TX x BY*TY block of C.
 dim3 gridDimKernel9(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BX_KERNEL9 * TX_KERNEL9), CEIL_DIV(n, BY_KERNEL9 * TY_KERNEL9), 1);
+    return dim3(cuda::ceil_div(m, BX_KERNEL9 * TX_KERNEL9), cuda::ceil_div(n, BY_KERNEL9 * TY_KERNEL9), 1);
 }
 
 void launchKernel9(

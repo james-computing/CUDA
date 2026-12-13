@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel10.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -79,7 +79,7 @@ __global__ void kernel10(
     // The blocks move in the k dimension of the each matrix, A and B.
     // Since the length of the loaded block in the k dimension is L,
     // the number of block pairs is:
-    uint const numBlockPairs {CEIL_DIV(k, L_KERNEL10)};
+    uint const numBlockPairs {cuda::ceil_div(k, L_KERNEL10)};
     uint vectorSize {L_KERNEL10}; // L or k % L;
     uint const trimmedVectorSize {k % L_KERNEL10};
     bool const trimVector {trimmedVectorSize != 0};
@@ -195,7 +195,7 @@ __global__ void kernel10(
 // A thread computes a TX x TY block of C.
 // A thread block computes a BX*TX x BY*TY block of C.
 dim3 gridDimKernel10(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BX_KERNEL10 * TX_KERNEL10), CEIL_DIV(n, BY_KERNEL10 * TY_KERNEL10), 1);
+    return dim3(cuda::ceil_div(m, BX_KERNEL10 * TX_KERNEL10), cuda::ceil_div(n, BY_KERNEL10 * TY_KERNEL10), 1);
 }
 
 void launchKernel10(

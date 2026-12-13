@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel2.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -63,7 +63,11 @@ __global__ void kernel2(
 };
 
 dim3 gridDimKernel2(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2), CEIL_DIV(n, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2), 1);
+    return dim3(
+        cuda::ceil_div(m, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2),
+        cuda::ceil_div(n, BLOCKSIZE_KERNEL2 * TILESIZE_KERNEL2),
+        1
+    );
 }
 
 void launchKernel2(

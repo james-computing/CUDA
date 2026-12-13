@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel8.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -95,7 +95,7 @@ __global__ void kernel8(
     // The blocks move in the k dimension of the each matrix, A and B.
     // Since the length of the loaded block in the k dimension is L_KERNEL8,
     // the number of block pairs is:
-    uint const numBlockPairs {CEIL_DIV(k, L_KERNEL8)};
+    uint const numBlockPairs {cuda::ceil_div(k, L_KERNEL8)};
     uint vectorSize {L_KERNEL8}; // L_KERNEL8 or k % L_KERNEL8;
     uint const trimmedVectorSize {k % L_KERNEL8};
     bool const trimVector {trimmedVectorSize != 0};
@@ -211,7 +211,7 @@ __global__ void kernel8(
 // A thread computes a TX x TY block of C.
 // A thread block computes a BX*TX x BY*TY block of C.
 dim3 gridDimKernel8(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BX_KERNEL8 * TX_KERNEL8), CEIL_DIV(n, BY_KERNEL8 * TY_KERNEL8), 1);
+    return dim3(cuda::ceil_div(m, BX_KERNEL8 * TX_KERNEL8), cuda::ceil_div(n, BY_KERNEL8 * TY_KERNEL8), 1);
 }
 
 void launchKernel8(

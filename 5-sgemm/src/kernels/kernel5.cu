@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel5.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -38,7 +38,7 @@ __global__ void kernel5(
         float AB_ij {0};
         // For each block multiplication.
         // L is the index for the block.
-        uint const numBlocks {CEIL_DIV(k,BLOCKSIZE_KERNEL5)};
+        uint const numBlocks {cuda::ceil_div(k,BLOCKSIZE_KERNEL5)};
         
         // If k is not a multiple of BLOCKSIZE_KERNEL4, the last inner product will use smaller vectors.
         uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL5}; // size of the smaller vector, if it smaller
@@ -51,7 +51,7 @@ __global__ void kernel5(
         // as long as there is enough hardware resources.
         // Using more shared memory, we can load more blocks of A and B and multiple them in parallel.
         uint LFirstOfBlockGroup {0};
-        uint const numBlockPairGroups {CEIL_DIV(numBlocks, maximumNumberOfBlockPairs)};
+        uint const numBlockPairGroups {cuda::ceil_div(numBlocks, maximumNumberOfBlockPairs)};
         for (uint blockPairGroup {0}; blockPairGroup < numBlockPairGroups; ++blockPairGroup) {
             // Load the block pairs for the current blockPairGroup
             uint L {LFirstOfBlockGroup};
@@ -133,7 +133,7 @@ __global__ void kernel5(
 };
 
 dim3 gridDimKernel5(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BLOCKSIZE_KERNEL5), CEIL_DIV(n, BLOCKSIZE_KERNEL5), 1);
+    return dim3(cuda::ceil_div(m, BLOCKSIZE_KERNEL5), cuda::ceil_div(n, BLOCKSIZE_KERNEL5), 1);
 }
 
 void launchKernel5(

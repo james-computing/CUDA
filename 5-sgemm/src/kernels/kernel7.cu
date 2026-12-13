@@ -1,6 +1,6 @@
 #include "../../include/kernels/kernel7.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include "../../include/ceildiv.hpp"
+#include <cuda/cmath>
 
 // Each kernel computer alpha*A*B + beta*C
 
@@ -94,7 +94,7 @@ __global__ void kernel7(
     // The blocks move in the k dimension of the each matrix, A and B.
     // Since the length of the loaded block in the k dimension is L_KERNEL7,
     // the number of block pairs is:
-    uint const numBlockPairs {CEIL_DIV(k, L_KERNEL7)};
+    uint const numBlockPairs {cuda::ceil_div(k, L_KERNEL7)};
     uint vectorSize {L_KERNEL7}; // L_KERNEL7 or k % L_KERNEL7;
     uint const trimmedVectorSize {k % L_KERNEL7};
     bool const trimVector {trimmedVectorSize != 0};
@@ -210,7 +210,7 @@ __global__ void kernel7(
 // A thread computes a TX x TY block of C.
 // A thread block computes a BX*TX x BY*TY block of C.
 dim3 gridDimKernel7(uint const m, uint const n) {
-    return dim3(CEIL_DIV(m, BX_KERNEL7 * TX_KERNEL7), CEIL_DIV(n, BY_KERNEL7 * TY_KERNEL7), 1);
+    return dim3(cuda::ceil_div(m, BX_KERNEL7 * TX_KERNEL7), cuda::ceil_div(n, BY_KERNEL7 * TY_KERNEL7), 1);
 }
 
 void launchKernel7(
