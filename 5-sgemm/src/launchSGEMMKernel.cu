@@ -75,7 +75,7 @@ void launchSGEMMKernel(
             throw std::runtime_error("Unknown kernel");
     }
 
-    // Copy the result form device to host
+    // Copy the result from device to host
     h_C = d_C;
 
 #if PRINT_RESULTS == true
