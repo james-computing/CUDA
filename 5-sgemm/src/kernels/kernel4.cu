@@ -27,72 +27,72 @@ __global__ void kernel4(
     uint const i {blockDim.x * blockIdx.x + threadIdx.x};
     uint const j {blockDim.y * blockIdx.y + threadIdx.y};
 
-    if (i < m && j < n) {
-        // For 32KB of shared memory, we can store 8192 floats.
-        uint constexpr maxFloatsInSharedMemory      {8192}; // 8192 = 2 * 64 * 64
-        // Use as much shared memory as possible, up to maxFloatsInSharedMemory floats.
-        uint constexpr blockSize                    {BLOCKSIZE_KERNEL4 * BLOCKSIZE_KERNEL4};
-        uint constexpr blockPairSize                {2 * blockSize};
-        uint constexpr maximumNumberOfBlockPairs    {maxFloatsInSharedMemory/blockPairSize}; // note that this is integer division
-        uint constexpr sharedArraySize              {maximumNumberOfBlockPairs * blockPairSize}; // less than maxFloatsInSharedMemory if maxFloatsInSharedMemory isn't divisible by blockPairSize
-        __shared__ float sharedArray[sharedArraySize];
+    // For 32KB of shared memory, we can store 8192 floats.
+    uint constexpr maxFloatsInSharedMemory      {8192}; // 8192 = 2 * 64 * 64
+    // Use as much shared memory as possible, up to maxFloatsInSharedMemory floats.
+    uint constexpr blockSize                    {BLOCKSIZE_KERNEL4 * BLOCKSIZE_KERNEL4};
+    uint constexpr blockPairSize                {2 * blockSize};
+    uint constexpr maximumNumberOfBlockPairs    {maxFloatsInSharedMemory/blockPairSize}; // note that this is integer division
+    uint constexpr sharedArraySize              {maximumNumberOfBlockPairs * blockPairSize}; // less than maxFloatsInSharedMemory if maxFloatsInSharedMemory isn't divisible by blockPairSize
+    __shared__ float sharedArray[sharedArraySize];
+    
+    float AB_ij {0};
+    // For each block multiplication.
+    // L is the index for the block.
+    uint const numBlocks {cuda::ceil_div(k, BLOCKSIZE_KERNEL4)};
         
-        float AB_ij {0};
-        // For each block multiplication.
-        // L is the index for the block.
-        uint const numBlocks {cuda::ceil_div(k, BLOCKSIZE_KERNEL4)};
+    // If k is not a multiple of BLOCKSIZE_KERNEL4, the last inner product will use smaller vectors.
+    uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL4}; // size of the smaller vector, if it smaller
+    // If we the size is 0, then we don't have to trim
+    bool const trimLastVector {trimmedVectorSize != 0}; 
+    uint const lastL {numBlocks -1};
+
+    // kernel4 changes this part.
+    // Each L can be processed independently inside a single thread block,
+    // as long as there is enough hardware resources.
+    // Using more shared memory, we can load more blocks of A and B and multiple them in parallel.
+    uint LFirstOfBlockGroup {0};
+    uint const numBlockPairGroups {cuda::ceil_div(numBlocks, maximumNumberOfBlockPairs)};
+    for (uint blockPairGroup {0}; blockPairGroup < numBlockPairGroups; ++blockPairGroup) {
+        // Load the block pairs for the current blockPairGroup
+        uint L {LFirstOfBlockGroup};
         
-        // If k is not a multiple of BLOCKSIZE_KERNEL4, the last inner product will use smaller vectors.
-        uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL4}; // size of the smaller vector, if it smaller
-        // If we the size is 0, then we don't have to trim
-        bool const trimLastVector {trimmedVectorSize != 0}; 
-        uint const lastL {numBlocks -1};
+        uint blockPairShift {0};
+        for (uint blockPair {0}; blockPair < maximumNumberOfBlockPairs; ++blockPair) {
+            // Load a block of A and a block of B into shared memory cooperatively.
 
-        // kernel4 changes this part.
-        // Each L can be processed independently inside a single thread block,
-        // as long as there is enough hardware resources.
-        // Using more shared memory, we can load more blocks of A and B and multiple them in parallel.
-        uint LFirstOfBlockGroup {0};
-        uint const numBlockPairGroups {cuda::ceil_div(numBlocks, maximumNumberOfBlockPairs)};
-        for (uint blockPairGroup {0}; blockPairGroup < numBlockPairGroups; ++blockPairGroup) {
-            // Load the block pairs for the current blockPairGroup
-            uint L {LFirstOfBlockGroup};
-            
-            uint blockPairShift {0};
-            for (uint blockPair {0}; blockPair < maximumNumberOfBlockPairs; ++blockPair) {
-                // Load a block of A and a block of B into shared memory cooperatively.
+            // In kernel4, in the loading stage we'll just change where to store the blocks in shared memory.
+            // Indices to store the values in the shared array.
+            // Just use the indices relative to the block.
+            uint const index_A_store {blockPairShift + lexicographicIndex(BLOCKSIZE_KERNEL4, threadIdx.x, threadIdx.y)};
+            uint const index_B_store {blockSize + index_A_store};
 
-                // In kernel4, in the loading stage we'll just change where to store the blocks in shared memory.
-                // Indices to store the values in the shared array.
-                // Just use the indices relative to the block.
-                uint const index_A_store {blockPairShift + lexicographicIndex(BLOCKSIZE_KERNEL4, threadIdx.x, threadIdx.y)};
-                uint const index_B_store {blockSize + index_A_store};
+            // The thread loads the entries with indices (threadIdx.x, threadIdx.y) relative to the block.
+            // The absolute row of A is i, and the absolute column of B is j.
+            // The non trivial cases are the absolute column of A and absolute row of B.
+            // These are the following.
+            uint const j_A_load {L * BLOCKSIZE_KERNEL4 + threadIdx.y};
+            uint const i_B_load {L * BLOCKSIZE_KERNEL4 + threadIdx.x};
 
-                // The thread loads the entries with indices (threadIdx.x, threadIdx.y) relative to the block.
-                // The absolute row of A is i, and the absolute column of B is j.
-                // The non trivial cases are the absolute column of A and absolute row of B.
-                // These are the following.
-                uint const j_A_load {L * BLOCKSIZE_KERNEL4 + threadIdx.y};
-                uint const i_B_load {L * BLOCKSIZE_KERNEL4 + threadIdx.x};
-
-                // Now store the values
-                if (j_A_load < k) {
-                    sharedArray[index_A_store] = A[lexicographicIndex(m, i, j_A_load)];
-                }
-
-                if (i_B_load < k) {
-                    sharedArray[index_B_store] = B[lexicographicIndex(k, i_B_load, j)];
-                }
-
-                ++L;
-                if (L >= numBlocks) {
-                    break;
-                }
-
-                blockPairShift += blockPairSize;
+            // Now store the values
+            if (i < m && j_A_load < k) {
+                sharedArray[index_A_store] = A[lexicographicIndex(m, i, j_A_load)];
             }
-            __syncthreads();
 
+            if (i_B_load < k && j < n) {
+                sharedArray[index_B_store] = B[lexicographicIndex(k, i_B_load, j)];
+            }
+
+            ++L;
+            if (L >= numBlocks) {
+                break;
+            }
+
+            blockPairShift += blockPairSize;
+        }
+        __syncthreads();
+
+        if (i < m && j < n) {
             // Compute the block products for each block pair in the block group
             L = LFirstOfBlockGroup;
             blockPairShift = 0;
@@ -124,12 +124,14 @@ __global__ void kernel4(
 
                 blockPairShift += blockPairSize;
             }
-            // Sync threads so the sharedArray isn't modified before we finish using it
-            __syncthreads();
-
-            LFirstOfBlockGroup += maximumNumberOfBlockPairs;
         }
+        // Sync threads so the sharedArray isn't modified before we finish using it
+        __syncthreads();
 
+        LFirstOfBlockGroup += maximumNumberOfBlockPairs;
+    }
+
+    if (i < m && j < n) {
         uint const ij {lexicographicIndex(m, i, j)};
         C[ij] = alpha * AB_ij + beta * C[ij];
     }
