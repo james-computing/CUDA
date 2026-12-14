@@ -1,1 +1,1 @@
-cd build && ctest --output-on-failure
+cd build && ctest --output-on-failure #-R "IsCompatibleWithCUBLAS"
