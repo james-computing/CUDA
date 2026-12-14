@@ -6,6 +6,7 @@
 #include "maxAbsoluteValue.cuh"
 #include <thrust/equal.h>
 #include <cublas_v2.h>
+#include "../include/print.cuh"
 
 class kernelTest : public testing::TestWithParam<KernelTestParams> {};
 
@@ -191,6 +192,13 @@ TEST_P(kernelTest, IsCompatibleWithCUBLAS) {
     };
 
     EXPECT_EQ(resultsApproximatelyEqual, true);
+
+    if (resultsApproximatelyEqual == false) {
+        std::cerr << "h_C_cublas =\n";
+        printHostMatrix(m, n, h_C_cublas);
+        std::cerr << "h_C_kernel =\n";
+        printHostMatrix(m, n, h_C_kernel);
+    }
 }
 
 INSTANTIATE_TEST_SUITE_P(
