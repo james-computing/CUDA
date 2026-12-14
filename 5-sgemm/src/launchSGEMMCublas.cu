@@ -45,7 +45,7 @@ void launchSGEMMCublas(
         throw std::runtime_error(cudaGetErrorString(lastError));
     }
 
-    // Copy the result form device to host
+    // Copy the result from device to host
     h_C = d_C;
         
 
