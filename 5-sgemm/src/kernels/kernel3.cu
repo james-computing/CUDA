@@ -89,49 +89,49 @@ __global__ void kernel3(
     uint const i {blockDim.x * blockIdx.x + threadIdx.x};
     uint const j {blockDim.y * blockIdx.y + threadIdx.y};
 
-    if (i < m && j < n) {
-        float AB_ij {0};
-        // For each block multiplication.
-        // L is the index for the block.
-        uint const numBlocks {cuda::ceil_div(k, BLOCKSIZE_KERNEL3)};
-        
-        // If k is not a multiple of BLOCKSIZE_KERNEL3, the last inner product will use smaller vectors.
-        uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL3}; // size of the smaller vector, if it smaller
-        // If we the size is 0, then we don't have to trim
-        bool const trimLastVector {trimmedVectorSize != 0}; 
-        uint const lastL {numBlocks -1};
+    float AB_ij {0};
+    // For each block multiplication.
+    // L is the index for the block.
+    uint const numBlocks {cuda::ceil_div(k, BLOCKSIZE_KERNEL3)};
+    
+    // If k is not a multiple of BLOCKSIZE_KERNEL3, the last inner product will use smaller vectors.
+    uint const trimmedVectorSize {k % BLOCKSIZE_KERNEL3}; // size of the smaller vector, if it smaller
+    // If we the size is 0, then we don't have to trim
+    bool const trimLastVector {trimmedVectorSize != 0}; 
+    uint const lastL {numBlocks -1};
 
-        for (uint L {0}; L < numBlocks; ++L) {
-            // Load a block of A and a block of B into shared memory cooperatively.
+    for (uint L {0}; L < numBlocks; ++L) {
+        // Load a block of A and a block of B into shared memory cooperatively.
 
-            // Indices to store the values in the shared array.
-            // Just use the indices relative to the block.
-            uint const index_A_store {lexicographicIndex(BLOCKSIZE_KERNEL3, threadIdx.x, threadIdx.y)};
-            uint const index_B_store {BLOCKSIZE_KERNEL3 * BLOCKSIZE_KERNEL3 + index_A_store};
+        // Indices to store the values in the shared array.
+        // Just use the indices relative to the block.
+        uint const index_A_store {lexicographicIndex(BLOCKSIZE_KERNEL3, threadIdx.x, threadIdx.y)};
+        uint const index_B_store {BLOCKSIZE_KERNEL3 * BLOCKSIZE_KERNEL3 + index_A_store};
 
-            // The thread loads the entries with indices (threadIdx.x, threadIdx.y) relative to the block.
-            // The absolute row of A is i, and the absolute column of B is j.
-            // The non trivial cases are the absolute column of A and absolute row of B.
-            // These are the following.
-            uint const j_A_load {L * BLOCKSIZE_KERNEL3 + threadIdx.y};
-            uint const i_B_load {L * BLOCKSIZE_KERNEL3 + threadIdx.x};
+        // The thread loads the entries with indices (threadIdx.x, threadIdx.y) relative to the block.
+        // The absolute row of A is i, and the absolute column of B is j.
+        // The non trivial cases are the absolute column of A and absolute row of B.
+        // These are the following.
+        uint const j_A_load {L * BLOCKSIZE_KERNEL3 + threadIdx.y};
+        uint const i_B_load {L * BLOCKSIZE_KERNEL3 + threadIdx.x};
 
-            // Now store the values
-            if (j_A_load < k) {
-                sharedArray[index_A_store] = A[lexicographicIndex(m, i, j_A_load)];
-            }
+        // Now store the values
+        if (i < m && j_A_load < k) {
+            sharedArray[index_A_store] = A[lexicographicIndex(m, i, j_A_load)];
+        }
 
-            if (i_B_load < k) {
-                sharedArray[index_B_store] = B[lexicographicIndex(k, i_B_load, j)];
-            }
+        if (i_B_load < k && j < n) {
+            sharedArray[index_B_store] = B[lexicographicIndex(k, i_B_load, j)];
+        }
 
-            // Sync block threads to finish loading the blocks of A and B
-            __syncthreads();
+        // Sync block threads to finish loading the blocks of A and B
+        __syncthreads();
 
-            // Now that the threads loaded a block of A and a block of B,
-            // compute the block multiplication.
-            // This threads needs the row threadIdx.x from the block of A and the column threadIdx.y from the block of B,
-            // both relative.
+        // Now that the threads loaded a block of A and a block of B,
+        // compute the block multiplication.
+        // This threads needs the row threadIdx.x from the block of A and the column threadIdx.y from the block of B,
+        // both relative.
+        if (i < m && j < n) {
             uint vectorSize {BLOCKSIZE_KERNEL3};
             if (L == lastL && trimLastVector) {
                 vectorSize = trimmedVectorSize;
@@ -144,11 +144,13 @@ __global__ void kernel3(
                 float const b {sharedArray[index_B_load]};
                 AB_ij += a * b;
             }
-
-            // Sync threads so the sharedArray isn't modified before we finish using it
-            __syncthreads();
         }
 
+        // Sync threads so the sharedArray isn't modified before we finish using it
+        __syncthreads();
+    }
+
+    if (i < m && j < n) {
         uint const ij {lexicographicIndex(m, i, j)};
         C[ij] = alpha * AB_ij + beta * C[ij];
     }
