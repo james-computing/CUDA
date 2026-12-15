@@ -6,7 +6,8 @@ project(CUDAProgramming LANGUAGES CXX CUDA)
 include(FetchContent)
 FetchContent_Declare(
     googletest
-    URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+    GIT_REPOSITORY https://github.com/google/googletest/
+    GIT_TAG v1.18.0
 )
 FetchContent_MakeAvailable(googletest)
 
