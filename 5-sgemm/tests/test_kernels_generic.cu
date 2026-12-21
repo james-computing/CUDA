@@ -1,4 +1,4 @@
-#include "params_kernel.hpp"
+#include "params_kernel_generic.hpp"
 
 #include <gtest/gtest.h>
 #include <tuple>
@@ -8,9 +8,9 @@
 #include <cublas_v2.h>
 #include "../include/print.cuh"
 
-class kernelTest : public testing::TestWithParam<KernelTestParams> {};
+class kernelTestGeneric : public testing::TestWithParam<KernelTestParams> {};
 
-TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
+TEST_P(kernelTestGeneric, ZeroInputGivesZeroOutput) {
     std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
     launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
     KernelParams const kernelParams {std::get<1>(param)};
@@ -40,7 +40,7 @@ TEST_P(kernelTest, ZeroInputGivesZeroOutput) {
     EXPECT_EQ(maxAbsValue, 0.0);
 }
 
-TEST_P(kernelTest, AlphaBetaBothZeroGivesZero) {
+TEST_P(kernelTestGeneric, AlphaBetaBothZeroGivesZero) {
     std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
     launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
     KernelParams const kernelParams {std::get<1>(param)};
@@ -70,7 +70,7 @@ TEST_P(kernelTest, AlphaBetaBothZeroGivesZero) {
     EXPECT_EQ(maxAbsValue, 0.0);
 }
 
-TEST_P(kernelTest, AlphaZeroBetaOneThenCOutputEqualsCInput) {
+TEST_P(kernelTestGeneric, AlphaZeroBetaOneThenCOutputEqualsCInput) {
     std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
     launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
     KernelParams const kernelParams {std::get<1>(param)};
@@ -101,7 +101,7 @@ TEST_P(kernelTest, AlphaZeroBetaOneThenCOutputEqualsCInput) {
     EXPECT_EQ(outputCEqualsInputC, true);
 }
 
-TEST_P(kernelTest, IsCompatibleWithCUBLAS) {
+TEST_P(kernelTestGeneric, IsCompatibleWithCUBLAS) {
     std::tuple<NamedLaunchKernel, KernelParams> const param {GetParam()};
     launchKernel_t const launchKernel {std::get<0>(param).launchKernel};
     KernelParams const kernelParams {std::get<1>(param)};
@@ -210,8 +210,8 @@ TEST_P(kernelTest, IsCompatibleWithCUBLAS) {
 }
 
 INSTANTIATE_TEST_SUITE_P(
-    InstanceName, // lack of better name
-    kernelTest,
+    GenericMatrices,
+    kernelTestGeneric,
     testing::Combine(
         testing::ValuesIn(namedLaunchKernelArray),
         testing::ValuesIn(kernelParams)
