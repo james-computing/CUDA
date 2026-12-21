@@ -194,10 +194,18 @@ TEST_P(kernelTest, IsCompatibleWithCUBLAS) {
     EXPECT_EQ(resultsApproximatelyEqual, true);
 
     if (resultsApproximatelyEqual == false) {
-        std::cerr << "h_C_cublas =\n";
-        printHostMatrix(m, n, h_C_cublas);
-        std::cerr << "h_C_kernel =\n";
-        printHostMatrix(m, n, h_C_kernel);
+        // diff = kernel - cublas
+        // Print the difference
+        thrust::host_vector<float> h_C_diff(m * n);
+        thrust::transform(
+            h_C_kernel.begin(),
+            h_C_kernel.end(),
+            h_C_cublas.begin(),
+            h_C_diff.begin(),
+            thrust::minus()
+        );
+        std::cerr << "h_C_kernel - h_C_cublas =\n";
+        printHostMatrix(m, n, h_C_diff);
     }
 }
 
