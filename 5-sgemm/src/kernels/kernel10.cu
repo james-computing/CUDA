@@ -1,7 +1,5 @@
 #include "../../include/kernels/kernel10.cuh"
 #include "../../include/lexicographicIndex.cuh"
-#include <cuda/cmath>
-#include <cuda/std/numeric> // for gcd
 #include <cuda/std/bit> // to guarantee that warp size is a power of 2
 
 // Each kernel computer alpha*A*B + beta*C
