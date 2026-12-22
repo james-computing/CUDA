@@ -15,17 +15,17 @@
 #ifndef kernel_tuner
 
 uint constexpr BX_KERNEL10 {32};
-uint constexpr BY_KERNEL10 {32};
-uint constexpr TX_KERNEL10 {1};
-uint constexpr TY_KERNEL10 {4};
+uint constexpr BY_KERNEL10 {1};
+uint constexpr QX_KERNEL10 {1};
+uint constexpr QY_KERNEL10 {1};
 uint constexpr L_KERNEL10 {32};
 
 #else
 
 uint constexpr BX_KERNEL10 {BX};
 uint constexpr BY_KERNEL10 {BY};
-uint constexpr TX_KERNEL10 {TX};
-uint constexpr TY_KERNEL10 {TY};
+uint constexpr QX_KERNEL10 {QX};
+uint constexpr QY_KERNEL10 {QY};
 uint constexpr L_KERNEL10 {L};
 
 #endif
