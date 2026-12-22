@@ -18,14 +18,33 @@ uint constexpr TY {QY_KERNEL10 * BY_KERNEL10};
 // This requires that threads are strided in rows.
 uint constexpr rowStride {BX_KERNEL10};
 
-#define IS_EVEN(x) (x%2 == 0)
-#define IS_ODD(x) (!IS_EVEN(x))
-#define MAKE_ODD(x) (IS_EVEN(x) ? x + 1 : x)
+__host__ __device__ bool constexpr isEven(uint const n) {
+    return (n%2 == 0);
+}
+
+__host__ __device__ bool constexpr isOdd(uint const n) {
+    return !isEven(n);
+}
+
+__host__ __device__ uint constexpr makeOdd(uint const n) {
+    if (isEven(n)) {
+        return n + 1;
+    } else {
+        return n;
+    }
+}
 
 uint constexpr sharedABlockRows {TX};
-uint constexpr sharedABlockCols {MAKE_ODD(L_KERNEL10)};
+uint constexpr sharedABlockCols {makeOdd(L_KERNEL10)};
 uint constexpr sharedBBlockRows {L_KERNEL10};
-uint constexpr sharedBBlockCols {MAKE_ODD(TY)};
+uint constexpr sharedBBlockCols {makeOdd(TY)};
+
+// Alternative to cuda::std::has_single_bit
+/*
+__host__ __device__ bool constexpr isPowerOfTwo(uint const n) {
+    return (n > 0) && ((n & (n - 1)) == 0);
+}
+*/
 
 __device__ __forceinline__ void kernel10StaticAsserts() {
     uint constexpr warpSize {32};
@@ -49,8 +68,8 @@ __device__ __forceinline__ void kernel10StaticAsserts() {
     // To avoid shared memory bank conflicts,
     // take the number of columns to be coprime with the warp size.
     // Since warpSize is a power of 2, this is equivalent for the number of columns to be odd.
-    static_assert(IS_ODD(sharedABlockCols));
-    static_assert(IS_ODD(sharedBBlockCols));
+    static_assert(isOdd(sharedABlockCols));
+    static_assert(isOdd(sharedBBlockCols));
 
     // Check that is not requesting more shared memory than available
     uint constexpr sharedMemoryUsageInFloats {
