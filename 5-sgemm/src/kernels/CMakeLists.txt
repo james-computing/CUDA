@@ -14,4 +14,14 @@ target_sources(core_lib
         kernel8.cu
         kernel9.cu
         kernel10.cu
+        launcher1.cu
+        launcher2.cu
+        launcher3.cu
+        launcher4.cu
+        launcher5.cu
+        launcher6.cu
+        launcher7.cu
+        launcher8.cu
+        launcher9.cu
+        launcher10.cu
 )

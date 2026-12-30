@@ -9,24 +9,21 @@
 // B kxn
 // C mxn
 
-// A thread block computes a TX x TY tile of C.
-uint constexpr TX {QX_KERNEL10 * BX_KERNEL10};
-uint constexpr TY {QY_KERNEL10 * BY_KERNEL10};
 // The threads won't compute continuous tiles of C by themselves.
 // Thread 0 will compute the entry row, then thread 1 the next, and so on,
 // until we go back to thread 0. Doing so guaratees coalescing of global memory operations.
 // This requires that threads are strided in rows.
 uint constexpr rowStride {BX_KERNEL10};
 
-__host__ __device__ bool constexpr isEven(uint const n) {
+__device__ bool constexpr isEven(uint const n) {
     return (n%2 == 0);
 }
 
-__host__ __device__ bool constexpr isOdd(uint const n) {
+__device__ bool constexpr isOdd(uint const n) {
     return !isEven(n);
 }
 
-__host__ __device__ uint constexpr makeOdd(uint const n) {
+__device__ uint constexpr makeOdd(uint const n) {
     if (isEven(n)) {
         return n + 1;
     } else {
@@ -41,7 +38,7 @@ uint constexpr sharedBBlockCols {makeOdd(TY)};
 
 // Alternative to cuda::std::has_single_bit
 /*
-__host__ __device__ bool constexpr isPowerOfTwo(uint const n) {
+__device__ bool constexpr isPowerOfTwo(uint const n) {
     return (n > 0) && ((n & (n - 1)) == 0);
 }
 */
@@ -357,37 +354,4 @@ __global__ void kernel10(
     computeABSubmatrix(m, n, k, A, B, ABSubmatrix);
 
     computeOutputC(m, n, alpha, ABSubmatrix, beta, C);
-}
-
-dim3 gridDimKernel10(uint const m, uint const n) {
-    return dim3(cuda::ceil_div(m, TX), cuda::ceil_div(n, TY), 1);
-}
-
-void launchKernel10(
-    uint const m,
-    uint const n,
-    uint const k,
-    float const alpha,
-    thrust::device_vector<float> const & d_A,
-    thrust::device_vector<float> const & d_B,
-    float const beta,
-    thrust::device_vector<float> & d_C
-) {
-    dim3 const gridDim = gridDimKernel10(m, n);
-    dim3 constexpr blockDim = blockDimKernel10();
-    kernel10<<<gridDim,blockDim>>>(
-        m,
-        n,
-        k,
-        alpha,
-        thrust::raw_pointer_cast(d_A.data()),
-        thrust::raw_pointer_cast(d_B.data()),
-        beta,
-        thrust::raw_pointer_cast(d_C.data())
-    );
-    
-    cudaError_t lastError {cudaGetLastError()};
-    if (lastError != cudaSuccess) {
-        throw std::runtime_error(cudaGetErrorString(lastError));
-    }
 }

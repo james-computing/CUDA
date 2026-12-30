@@ -25,14 +25,13 @@ tune_params = dict()
 # Must use parameters names that are different from the ones used in the kernel.
 # This is because Kernel Tuner will insert macros with the parameter names.
 
-# BX=16, BY=16, TX=1, TY=4, L=64, time=10.608ms
-# BX=16, BY=16, TX=4, TY=2, L=64, time=10.584ms
+# BX=32, BY=32, TX=1, TY=4, L=32, time=4.602ms
 
-tune_params["BX"] = [16, 32, 64, 128, 256]
-tune_params["BY"] = [16, 32, 64, 128, 256]
-tune_params["TX"] = [1, 2, 4, 8, 16, 32, 64]
-tune_params["TY"] = [1, 2, 4, 8, 16, 32, 64]
-tune_params["L"] = [64, 128, 256, 512, 1024, 2048]
+tune_params["BX"] = [16, 32]
+tune_params["BY"] = [16, 32]
+tune_params["TX"] = [1, 4]
+tune_params["TY"] = [1, 4, 16]
+tune_params["L"] = [16, 32, 64, 128]
 
 def params_are_valid(BX, BY, TX, TY, L):
     b1 = (TX > 0)
@@ -40,20 +39,20 @@ def params_are_valid(BX, BY, TX, TY, L):
     b3 = (TY > 0)
     b4 = True #(TY % 4 == 0)
     b5 = (L > 0)
-    b6 = (L % (4 * BX) == 0)
-    b7 = (L % (4 * BY) == 0)
+    b6 = (L % BX == 0)
+    b7 = (L % BY == 0)
     sharedArraySize = BX * TX * L + BY * TY * L
     maxFloatsInSharedMemory = 8192
     b8 = (sharedArraySize < maxFloatsInSharedMemory)
     b9 = (BX * BY <= 1024)
     return b1 and b2 and b3 and b4 and b5 and b6 and b7 and b8 and b9
 
-kernel_src = "../src/kernels/kernel9.cu"
+kernel_src = "../../src/kernels/kernel8.cu"
 src_dir = os.path.dirname(os.path.abspath(kernel_src))
 problem_size = (m,n)
 
 results, env = kernel_tuner.tune_kernel(
-    "kernel9",
+    "kernel8",
     kernel_src,
     problem_size,
     args,

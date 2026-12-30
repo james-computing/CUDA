@@ -1,16 +1,16 @@
 #pragma once
 
 #include "../include/uint.hpp"
-#include "../include/kernels/kernel1.cuh"
-#include "../include/kernels/kernel2.cuh"
-#include "../include/kernels/kernel3.cuh"
-#include "../include/kernels/kernel4.cuh"
-#include "../include/kernels/kernel5.cuh"
-#include "../include/kernels/kernel6.cuh"
-#include "../include/kernels/kernel7.cuh"
-#include "../include/kernels/kernel8.cuh"
-#include "../include/kernels/kernel9.cuh"
-#include "../include/kernels/kernel10.cuh"
+#include "../include/kernels/launcher1.cuh"
+#include "../include/kernels/launcher2.cuh"
+#include "../include/kernels/launcher3.cuh"
+#include "../include/kernels/launcher4.cuh"
+#include "../include/kernels/launcher5.cuh"
+#include "../include/kernels/launcher6.cuh"
+#include "../include/kernels/launcher7.cuh"
+#include "../include/kernels/launcher8.cuh"
+#include "../include/kernels/launcher9.cuh"
+#include "../include/kernels/launcher10.cuh"
 
 #include <thrust/device_vector.h>
 #include <functional>
