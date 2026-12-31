@@ -57,6 +57,9 @@ __device__ __forceinline__ void kernel10StaticAsserts() {
     // It also implies that warpSize | L, which is good for coalescing.
     static_assert(L_KERNEL10 % BX_KERNEL10 == 0);
 
+    // For convenience
+    static_assert(L_KERNEL10 % PIECE_SIZE == 0);
+
     // Sanity check.
     // Will allow the number of colums to be higher, so we can avoid shared memory bank conflicts.
     static_assert(sharedABlockCols >= L_KERNEL10);
@@ -194,45 +197,49 @@ __device__ __forceinline__ void loadFromGlobalToSharedMemory(
     loadBBlockToSharedMemory(n, k, B, sharedBBlock, blockPair);
 }
 
-__device__ __forceinline__ void loadRowFromSharedABlock(
+__device__ __forceinline__ void loadRowPieceFromSharedABlock(
     float const sharedABlock [sharedABlockRows][sharedABlockCols],
-    float sharedABlockRow[L_KERNEL10],
+    float sharedABlockRowPiece[PIECE_SIZE],
     uint const rowABSubmatrix,
-    uint const vectorSize
+    uint const vectorSize,
+    uint const piece
 ) {
-    uint col {0};
-    for (; col < vectorSize; ++col) {
-        sharedABlockRow[col] = sharedABlock[threadIdx.x + rowABSubmatrix * rowStride][col];
-    }
-    // Invalid entries receive 0, so we can still use the whole vector in scalar product
-    for (; col < L_KERNEL10; ++col) {
-        sharedABlockRow[col] = 0;
+    uint col {piece * PIECE_SIZE};
+#if UNROLL_PIECE == true
+    #pragma unroll
+#endif
+    for (uint pieceIndex {0}; pieceIndex < PIECE_SIZE; ++pieceIndex) {
+        sharedABlockRowPiece[col] = (col < vectorSize) ? sharedABlock[threadIdx.x + rowABSubmatrix * rowStride][col] : 0;
+        ++col;
     }
 }
 
-__device__ __forceinline__ void loadColumnFromSharedBBlock(
+__device__ __forceinline__ void loadColumnPieceFromSharedBBlock(
     float const sharedBBlock [sharedBBlockRows][sharedBBlockCols],
-    float sharedBBlockCol[L_KERNEL10],
+    float sharedBBlockColPiece[PIECE_SIZE],
     uint const colABSubmatrix,
-    uint const vectorSize
+    uint const vectorSize,
+    uint const piece
 ) {
-    uint row {0};
-    for (; row < vectorSize; ++row) {
-        sharedBBlockCol[row] = sharedBBlock[row][threadIdx.y * QY_KERNEL10 + colABSubmatrix];
-    }
-    // Invalid entries receive 0, so we can still use the whole vector in scalar product
-    for (; row < L_KERNEL10; ++row) {
-        sharedBBlockCol[row] = 0;
+    uint row {piece * PIECE_SIZE};
+#if UNROLL_PIECE == true
+    #pragma unroll
+#endif
+    for (uint pieceIndex {0}; pieceIndex < PIECE_SIZE; ++pieceIndex) {
+        sharedBBlockColPiece[pieceIndex] = (row < vectorSize) ? sharedBBlock[row][threadIdx.y * QY_KERNEL10 + colABSubmatrix] : 0;
+        ++row;
     }
 }
 
 __device__ __forceinline__ float scalarProduct(
-    float const v1[L_KERNEL10],
-    float const v2[L_KERNEL10]
+    float const v1[PIECE_SIZE],
+    float const v2[PIECE_SIZE]
 ) {
     float result {0};
+#if UNROLL_PIECE == true
     #pragma unroll
-    for (uint i {0}; i < L_KERNEL10; ++i) {
+#endif
+    for (uint i {0}; i < PIECE_SIZE; ++i) {
         result += v1[i] * v2[i];
     }
     return result;
@@ -244,16 +251,23 @@ __device__ __forceinline__ void computePartialTermOfABSubmatrix(
     float ABSubmatrix[QX_KERNEL10][QY_KERNEL10],
     uint const vectorSize
 ) {
-    float sharedABlockRow[L_KERNEL10];
-    float sharedBBlockCol[L_KERNEL10];
-    #pragma unroll
-    for (uint rowABSubmatrix {0}; rowABSubmatrix < QX_KERNEL10; ++rowABSubmatrix) {
-        loadRowFromSharedABlock(sharedABlock, sharedABlockRow, rowABSubmatrix, vectorSize);
+    float sharedABlockRowPiece[PIECE_SIZE];
+    float sharedBBlockColPiece[PIECE_SIZE];
+    uint constexpr numPieces {L_KERNEL10 / PIECE_SIZE}; // there is no remainder
+    for (uint piece {0}; piece < numPieces; ++piece) {
+#if UNROLL_ABSUBMATRIXROW == true
         #pragma unroll
-        for (uint colABSubmatrix {0}; colABSubmatrix < QY_KERNEL10; ++colABSubmatrix) {
-            loadColumnFromSharedBBlock(sharedBBlock, sharedBBlockCol, colABSubmatrix, vectorSize);
-            float const sp {scalarProduct(sharedABlockRow, sharedBBlockCol)};
-            ABSubmatrix[rowABSubmatrix][colABSubmatrix] += sp;
+#endif
+        for (uint rowABSubmatrix {0}; rowABSubmatrix < QX_KERNEL10; ++rowABSubmatrix) {
+            loadRowPieceFromSharedABlock(sharedABlock, sharedABlockRowPiece, rowABSubmatrix, vectorSize, piece);
+#if UNROLL_ABSUBMATRIXCOL == true
+            #pragma unroll
+#endif
+            for (uint colABSubmatrix {0}; colABSubmatrix < QY_KERNEL10; ++colABSubmatrix) {
+                loadColumnPieceFromSharedBBlock(sharedBBlock, sharedBBlockColPiece, colABSubmatrix, vectorSize, piece);
+                float const sp {scalarProduct(sharedABlockRowPiece, sharedBBlockColPiece)};
+                ABSubmatrix[rowABSubmatrix][colABSubmatrix] += sp;
+            }
         }
     }
 }
