@@ -15,7 +15,7 @@ uint constexpr L_KERNEL10 {L};
 uint constexpr BX_KERNEL10 {32};
 uint constexpr BY_KERNEL10 {1};
 uint constexpr QX_KERNEL10 {1};
-uint constexpr QY_KERNEL10 {1};
+uint constexpr QY_KERNEL10 {64};
 uint constexpr L_KERNEL10 {32};
 
 #endif

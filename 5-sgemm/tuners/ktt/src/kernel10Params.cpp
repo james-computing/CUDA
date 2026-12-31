@@ -10,7 +10,7 @@ void modifyBlockGrid(
     std::string const & Q,
     ktt::ModifierDimension modifierDim
 ) {
-    // blockDim.? was initiliazed as 1.
+    // blockDim.? was initiliazed as 1.ner, kernel, r
     // Now make
     // blockDim.? = blockDim.? * B,
     // so blockDim.? = B.
@@ -100,11 +100,14 @@ void addKernel10Parameters(
     ktt::KernelId const & kernel,
     ktt::KernelDefinitionId const & definition
 ) {
+    // Best configuration: BX 32, BY 1, QX 1, QY 64, L 32
+    // Kernel duration: 11.9577 ms
+
     tuner.AddParameter(kernel, "BX", std::vector<uint64_t>{32, 64});
-    tuner.AddParameter(kernel, "BY", std::vector<uint64_t>{1, 2, 4, 8});
-    tuner.AddParameter(kernel, "QX", std::vector<uint64_t>{1, 2, 4});
-    tuner.AddParameter(kernel, "QY", std::vector<uint64_t>{1, 2, 4});
-    tuner.AddParameter(kernel, "L", std::vector<uint64_t>{32, 64});
+    tuner.AddParameter(kernel, "BY", std::vector<uint64_t>{1, 2, 4, 8, 16, 32});
+    tuner.AddParameter(kernel, "QX", std::vector<uint64_t>{1, 2, 4, 8, 16, 32, 64});
+    tuner.AddParameter(kernel, "QY", std::vector<uint64_t>{1, 2, 4, 8, 16, 32, 64, 128, 256});
+    tuner.AddParameter(kernel, "L", std::vector<uint64_t>{32, 64, 128});
 
     modifyBlockGrid(tuner, kernel, definition, "BX", "QX", ktt::ModifierDimension::X);
     modifyBlockGrid(tuner, kernel, definition, "BY", "QY", ktt::ModifierDimension::Y);
