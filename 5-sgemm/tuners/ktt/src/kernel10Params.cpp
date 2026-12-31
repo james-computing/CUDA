@@ -61,6 +61,10 @@ bool constexpr isPowerOfTwo(uint64_t const n) {
     return (n > 0) && ((n & (n - 1)) == 0);
 }
 
+bool uintToBool(uint64_t n) {
+    return (n != 0);
+}
+
 // Same checks from static asserts of kernel10
 bool paramsAreValid(std::vector<uint64_t> const & params) {
     uint64_t const BX {params[0]};
@@ -68,6 +72,13 @@ bool paramsAreValid(std::vector<uint64_t> const & params) {
     uint64_t const QX {params[2]};
     uint64_t const QY {params[3]};
     uint64_t const L {params[4]};
+    uint64_t const P {params[5]};
+    /*
+    // no validation needed
+    bool const UP {uintToBool(params[6])};
+    bool const UABSROW {uintToBool(params[7])};
+    bool const UABSCOL {uintToBool(params[8])};
+    */
 
     uint64_t const TX {QX * BX};
     uint64_t const TY {QY * BY};
@@ -88,6 +99,7 @@ bool paramsAreValid(std::vector<uint64_t> const & params) {
     return (BX % warpSize == 0) &&
         (L % BY == 0) &&
         (L % BX == 0) &&
+        (L % P == 0) &&
         (sharedABlockCols >= L) &&
         (sharedBBlockCols >= TY) &&
         (isOdd(sharedABlockCols)) &&
@@ -100,18 +112,22 @@ void addKernel10Parameters(
     ktt::KernelId const & kernel,
     ktt::KernelDefinitionId const & definition
 ) {
-    // Best configuration: BX 32, BY 1, QX 1, QY 64, L 32
-    // Kernel duration: 11.9577 ms
+    // Best configuration: BX 32, BY 16, QX 4, QY 4, L 32, P 1, UP 0, UABSROW 0, UABSCOL 1
+    // Kernel duration: 1.94656 ms
 
     tuner.AddParameter(kernel, "BX", std::vector<uint64_t>{32, 64});
     tuner.AddParameter(kernel, "BY", std::vector<uint64_t>{1, 2, 4, 8, 16, 32});
     tuner.AddParameter(kernel, "QX", std::vector<uint64_t>{1, 2, 4, 8, 16, 32, 64});
     tuner.AddParameter(kernel, "QY", std::vector<uint64_t>{1, 2, 4, 8, 16, 32, 64, 128, 256});
     tuner.AddParameter(kernel, "L", std::vector<uint64_t>{32, 64, 128});
+    tuner.AddParameter(kernel, "P", std::vector<uint64_t>{1, 2, 4, 8, 16, 32});
+    tuner.AddParameter(kernel, "UP", std::vector<uint64_t>{0, 1});
+    tuner.AddParameter(kernel, "UABSROW", std::vector<uint64_t>{0, 1});
+    tuner.AddParameter(kernel, "UABSCOL", std::vector<uint64_t>{0, 1});
 
     modifyBlockGrid(tuner, kernel, definition, "BX", "QX", ktt::ModifierDimension::X);
     modifyBlockGrid(tuner, kernel, definition, "BY", "QY", ktt::ModifierDimension::Y);
 
-    std::vector<std::string> const paramsNames {"BX", "BY", "QX", "QY", "L"};
+    std::vector<std::string> const paramsNames {"BX", "BY", "QX", "QY", "L", "P", "UP", "UABSROW", "UABSCOL"};
     tuner.AddConstraint(kernel, paramsNames, paramsAreValid);
 }
