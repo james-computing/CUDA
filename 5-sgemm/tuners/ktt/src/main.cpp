@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <filesystem>
+#include <algorithm>
+#include <ranges>
 
 #include <Ktt.h>
 
@@ -46,6 +48,23 @@ void setTunerArgumentsForDefinition(
     tuner.SetArguments(definition, {mId, nId, kId, alphaId, AId, BId, betaId, CId});
 }
 
+
+
+void printBestConfiguration(std::vector<ktt::KernelResult> const & results) {
+    // Filter the results that are valid
+    auto validResults {results | std::views::filter(&ktt::KernelResult::IsValid)};
+    // Get the best result as an iterator.
+    // The best is the one with minimum kernel duration.
+    // Passing {} to the 2nd argument means to use the standard comparator, <.
+    // I'll pass std::ranges::less{} explicitly for readability.
+    auto const bestIt {std::ranges::min_element(validResults, std::ranges::less{}, &ktt::KernelResult::GetKernelDuration)};
+    // Print the best result, if there is any.
+    if (bestIt != validResults.end()) {
+        std::cout << "Best configuration: " << bestIt->GetConfiguration().GetString() << '\n';
+        std::cout << "Kernel duration: " << bestIt->GetKernelDuration()/1e6 << " ms" << std::endl;
+    }
+}
+
 void tunerKernel(uint kernelNumber) {
     ktt::DeviceIndex constexpr deviceIndex {0};
 
@@ -76,12 +95,17 @@ void tunerKernel(uint kernelNumber) {
 
     addKernelParameters(tuner, kernel, definition, kernelNumber);
 
-    tuner.SetTimeUnit(ktt::TimeUnit::Microseconds);
+    tuner.SetTimeUnit(ktt::TimeUnit::Milliseconds);
 
     std::vector<ktt::KernelResult> const results {tuner.Tune(kernel)};
-    
+
+    printBestConfiguration(results);
+
+    /*
+    // Save tuning output to JSON file
     std::filesystem::create_directory("output");
     tuner.SaveResults(results, "output/kernel" + std::to_string(kernelNumber), ktt::OutputFormat::JSON);
+    */
 }
 
 int main() {
