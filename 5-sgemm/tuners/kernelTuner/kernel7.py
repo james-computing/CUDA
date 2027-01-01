@@ -60,11 +60,13 @@ results, env = kernel_tuner.tune_kernel(
     grid_div_x = ["BX", "TX"],
     grid_div_y = ["BY", "TY"],
     compiler = "nvcc",
-    lang = "pycuda",
+    lang = "nvcuda",
     compiler_options = [
         "-std=c++23",
         "-DKERNEL_TUNER",
-        f"-I{src_dir}"
+        f"-I{src_dir}",
+        "-I/usr/local/cuda/include/cccl",
+        "-I/usr/local/cuda/include"
     ],
     restrictions = params_are_valid,
     verbose = True
