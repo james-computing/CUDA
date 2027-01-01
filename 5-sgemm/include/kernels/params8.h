@@ -13,7 +13,7 @@ uint constexpr L_KERNEL8 {L};
 #else
 
 uint constexpr BX_KERNEL8 {32};
-uint constexpr BY_KERNEL8 {32};
+uint constexpr BY_KERNEL8 {16};
 uint constexpr TX_KERNEL8 {1};
 uint constexpr TY_KERNEL8 {4};
 uint constexpr L_KERNEL8 {32};
