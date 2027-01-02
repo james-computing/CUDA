@@ -25,13 +25,15 @@ tune_params = dict()
 # Must use parameters names that are different from the ones used in the kernel.
 # This is because Kernel Tuner will insert macros with the parameter names.
 
+# BEST PERFORMING CONFIGURATION FOR OBJECTIVE time:
+# BX=32, BY=16, QX=4, QY=4, L=32, P=1, UP=0, UABSROW=0, UABSCOL=1, time=1.951ms
 
 tune_params["BX"] = [32, 64]
 tune_params["BY"] = [1, 2, 4, 8, 16, 32]
-tune_params["QX"] = [1, 2, 4, 8, 16, 32, 64]
-tune_params["QY"] = [1, 2, 4, 8, 16, 32, 64, 128, 256]
-tune_params["L"] = [32, 64, 128]
-tune_params["P"] = [1, 2, 4, 8, 16, 32]
+tune_params["QX"] = [1, 2, 4, 8]
+tune_params["QY"] = [1, 2, 4, 8]
+tune_params["L"] = [32, 64]
+tune_params["P"] = [1, 2, 4]
 tune_params["UP"] = [0, 1]
 tune_params["UABSROW"] = [0, 1]
 tune_params["UABSCOL"] = [0, 1]
@@ -93,7 +95,8 @@ results, env = kernel_tuner.tune_kernel(
     ],
     restrictions = params_are_valid,
     #strategy = "greedy_ils",
-    verbose = True
+    verbose = True,
+    cache = "kernel10cache.json"
 )
 
 #for result in results:
