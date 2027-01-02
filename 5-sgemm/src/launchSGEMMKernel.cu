@@ -10,6 +10,7 @@
 #include "../include/kernels/launcher8.cuh"
 #include "../include/kernels/launcher9.cuh"
 #include "../include/kernels/launcher10.cuh"
+#include "../include/kernels/launcher11.cuh"
 
 #include <iostream>
 #include "../include/print.cuh"
@@ -70,6 +71,9 @@ void launchSGEMMKernel(
             break;
         case 10:
             launchKernel10(m, n, k, alpha, d_A, d_B, beta, d_C);
+            break;
+        case 11:
+            launchKernel11(m, n, k, alpha, d_A, d_B, beta, d_C);
             break;
         default:
             throw std::runtime_error("Unknown kernel");

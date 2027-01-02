@@ -11,6 +11,7 @@
 #include "../include/kernels/launcher8.cuh"
 #include "../include/kernels/launcher9.cuh"
 #include "../include/kernels/launcher10.cuh"
+#include "../include/kernels/launcher11.cuh"
 
 #include <thrust/device_vector.h>
 #include <functional>
@@ -49,6 +50,7 @@ NamedLaunchKernel const namedLaunchKernelArray[] {/*
     MAKE_NAMED_LAUNCH_KERNEL(launchKernel6),
     MAKE_NAMED_LAUNCH_KERNEL(launchKernel7),
     MAKE_NAMED_LAUNCH_KERNEL(launchKernel8),
-    MAKE_NAMED_LAUNCH_KERNEL(launchKernel9),*/
-    MAKE_NAMED_LAUNCH_KERNEL(launchKernel10),
+    MAKE_NAMED_LAUNCH_KERNEL(launchKernel9),
+    MAKE_NAMED_LAUNCH_KERNEL(launchKernel10),*/
+    MAKE_NAMED_LAUNCH_KERNEL(launchKernel11),
 };
